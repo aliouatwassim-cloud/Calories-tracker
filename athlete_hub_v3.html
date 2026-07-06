@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nutrition & Training Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;max-width:100%}
+img,select,input{max-width:100%}
+
+:root{
+  --bg:#07080d;
+  --s1:#0d0f18;
+  --s2:#121520;
+  --border:#1e2235;
+  --border2:#252a3d;
+  --text:#e4e6f0;
+  --muted:#4e5470;
+  --muted2:#7a80a0;
+  --accent:#6366f1;
+  --accent-dim:rgba(99,102,241,0.12);
+  --accent-glow:rgba(99,102,241,0.25);
+}
+
+html{
+  width:100%;max-width:100%;overflow-x:hidden;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  width:100%;max-width:100%;min-height:100vh;overflow-x:hidden;
+  background:var(--bg);color:var(--text);
+  font-family:'Syne',sans-serif;
+  padding:24px 16px 80px;
+  position:relative;
+}
+.wrap{
+  width:100%;max-width:660px;
+  margin:0 auto;position:relative;z-index:1;
+  overflow:hidden;
+}
+
+/* AMBIENT */
+.ambient{
+  position:fixed;top:0;left:0;right:0;
+  width:100%;height:360px;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 50% 0%,var(--accent-glow) 0%,transparent 70%);
+  transition:background 0.6s;
+  overflow:hidden;
+}
+
+/* HEADER */
+.hdr{text-align:center;padding:10px 0 28px;animation:fd 0.5s ease both}
+.hdr-tag{font-size:10px;letter-spacing:0.25em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:10px;transition:color 0.4s}
+.hdr h1{font-size:clamp(30px,8vw,56px);font-weight:800;line-height:0.95;letter-spacing:-0.03em}
+.hdr h1 span{color:var(--accent);transition:color 0.4s}
+.hdr-sub{margin-top:10px;font-size:12px;color:var(--muted2)}
+
+/* STATS EDITOR */
+.stats-editor{
+  background:var(--s1);border:1px solid var(--border2);
+  border-radius:16px;padding:18px;margin-bottom:28px;
+  animation:fd 0.5s 0.05s ease both;
+}
+.stats-editor-title{
+  font-size:10px;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--muted);font-weight:700;margin-bottom:14px;
+}
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(min-width:500px){.stats-row{grid-template-columns:1fr 1fr}}
+@media(max-width:340px){.stats-row{grid-template-columns:1fr}}
+
+.stat-input-wrap{}
+.stat-input-label{
+  font-size:10px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--muted2);font-weight:700;margin-bottom:6px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.stat-input-label span{
+  font-family:'DM Mono',monospace;font-size:13px;
+  color:var(--accent);font-weight:500;letter-spacing:0;
+  transition:color 0.4s;
+}
+input[type=range]{
+  width:100%;height:4px;border-radius:4px;outline:none;border:none;
+  -webkit-appearance:none;appearance:none;cursor:pointer;
+  background:var(--border2);
+  accent-color:var(--accent);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--accent);cursor:pointer;
+  transition:background 0.4s,transform 0.15s;
+  box-shadow:0 0 0 3px var(--accent-dim);
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;border:none;
+  background:var(--accent);cursor:pointer;
+}
+.stat-range-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace}
+
+/* PROFILE STRIP */
+.profile{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:28px;animation:fd 0.5s 0.08s ease both}
+.ptag{background:var(--s2);border:1px solid var(--border2);border-radius:999px;padding:5px 14px;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted2)}
+.ptag b{color:var(--text);transition:color 0.3s}
+
+/* GOAL SELECTOR */
+.goal-label{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:10px;animation:fd 0.5s 0.1s ease both}
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:32px;animation:fu 0.5s 0.1s ease both}
+.gcard{
+  background:var(--s1);border:1.5px solid var(--border);
+  border-radius:14px;padding:14px;cursor:pointer;
+  transition:all 0.22s ease;position:relative;overflow:hidden;
+  user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.gcard:hover{border-color:var(--border2);transform:translateY(-1px)}
+.gcard.active{border-color:var(--accent);background:var(--accent-dim)}
+.gcard-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.gcard-emoji{font-size:18px}
+.gcard-badge{font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff;display:none;transition:background 0.4s}
+.gcard.active .gcard-badge{display:block}
+.rec-badge{background:gold!important;color:#000!important}
+.gcard-name{font-size:14px;font-weight:800;color:var(--text);margin-bottom:2px}
+.gcard-desc{font-size:11px;color:var(--muted2);line-height:1.4}
+.gcard-delta{font-family:'DM Mono',monospace;font-size:11px;margin-top:6px;font-weight:500}
+
+/* SECTIONS */
+.section{margin-bottom:32px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted2)}
+.sec-note{font-size:11px;color:var(--muted)}
+
+/* DAILY TARGETS */
+.day-targets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dtcard{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:16px;position:relative;overflow:hidden}
+.dtcard::before{content:'';position:absolute;top:-16px;right:-16px;width:70px;height:70px;border-radius:50%;background:var(--accent-dim);transition:background 0.4s;pointer-events:none}
+.dtcard-type{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted2);font-weight:700;margin-bottom:8px}
+.dtcard-burn-label{font-size:10px;color:var(--muted);margin-bottom:2px}
+.dtcard-burn-val{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted2);margin-bottom:8px}
+.dtcard-divider{height:1px;background:var(--border);margin:8px 0}
+.dtcard-eat-label{font-size:10px;color:var(--muted);margin-bottom:3px}
+.dtcard-eat-val{font-family:'DM Mono',monospace;font-size:28px;font-weight:500;color:var(--accent);line-height:1;transition:color 0.4s}
+.dtcard-eat-unit{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* MACROS */
+.macro-bar-wrap{background:var(--s2);border-radius:999px;height:8px;overflow:hidden;margin-bottom:16px;display:flex}
+.macro-bar-seg{height:100%;transition:width 0.5s cubic-bezier(.4,0,.2,1)}
+.macro-bar-p{background:#6366f1;transition:background 0.4s}
+.macro-bar-c{background:#f59e0b}
+.macro-bar-f{background:#ec4899}
+.macro-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mcard{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.mcard-icon{font-size:18px;margin-bottom:6px}
+.mcard-label{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+.mcard-g{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;line-height:1;margin-bottom:2px}
+.mcard-kcal{font-size:11px;color:var(--muted2)}
+.mcard-pct{font-size:10px;color:var(--muted);margin-top:3px}
+.mcard-bar{height:3px;border-radius:3px;margin-top:8px}
+.mcard.mp .mcard-g{color:#6366f1;transition:color 0.4s}
+.mcard.mp .mcard-bar{background:#6366f1;transition:background 0.4s}
+.mcard.mc .mcard-g{color:#f59e0b} .mcard.mc .mcard-bar{background:#f59e0b}
+.mcard.mf .mcard-g{color:#ec4899} .mcard.mf .mcard-bar{background:#ec4899}
+.food-equiv{
+  background:var(--s2);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;margin-top:10px;
+  font-size:11px;color:var(--muted2);line-height:1.8;
+  font-family:'DM Mono',monospace;
+}
+.food-equiv b{color:var(--text)}
+
+/* WEEKLY PLANNER */
+.week-days{display:flex;flex-direction:column;gap:8px}
+.wday{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:12px 14px;transition:border-color 0.2s}
+.wday:hover{border-color:var(--border2)}
+.wday-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:6px;flex-wrap:wrap}
+.wday-name{font-size:13px;font-weight:800;min-width:88px}
+.wday-nums{display:flex;gap:10px;align-items:center}
+.wday-burn{font-size:11px;color:var(--muted2);font-family:'DM Mono',monospace}
+.wday-burn span{color:var(--muted);font-size:10px}
+.wday-target{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--accent);transition:color 0.4s}
+.wday-target sup{font-size:9px;color:var(--muted)}
+.wday-sels{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select{
+  width:100%;background:var(--s2);border:1px solid var(--border2);
+  border-radius:8px;padding:7px 10px;color:var(--text);
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:600;
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%234e5470' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;
+  padding-right:26px;cursor:pointer;transition:border-color 0.2s;
+}
+select:focus{outline:none;border-color:var(--accent)}
+option{background:#1a1d2e}
+.sel-label{font-size:10px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;font-weight:700}
+
+/* WEEK SUMMARY */
+.week-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+@media(min-width:440px){.week-summary{grid-template-columns:repeat(4,1fr)}}
+.wsum{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.wsum-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:4px}
+.wsum-val{font-family:'DM Mono',monospace;font-size:18px;color:var(--accent);font-weight:500;transition:color 0.4s}
+.wsum-unit{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* GUIDE */
+.guide-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:380px){.guide-cards{grid-template-columns:1fr}}
+.gdc{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px}
+.gdc-ico{font-size:20px;margin-bottom:6px}
+.gdc-title{font-size:13px;font-weight:800;color:var(--text);margin-bottom:4px}
+.gdc-body{font-size:12px;color:var(--muted2);line-height:1.65}
+.gdc-body strong{color:var(--text)}
+.gdc.highlight{border-color:var(--accent);background:var(--accent-dim)}
+.big-notice{
+  background:var(--s1);border:1px solid var(--accent);border-radius:12px;
+  padding:14px 16px;margin-top:12px;
+  font-size:13px;color:var(--muted2);line-height:1.8;transition:border-color 0.4s;
+}
+.big-notice strong{color:var(--text)}
+.big-notice .nt{color:var(--accent);font-weight:700;transition:color 0.4s}
+
+/* FOOD TRACKER */
+.tracker-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tracker-date{font-size:11px;color:var(--muted2);font-family:'DM Mono',monospace}
+
+/* calories in vs target ring area */
+.tracker-summary{
+  background:var(--s1);border:1px solid var(--border);border-radius:14px;
+  padding:16px;margin-bottom:10px;
+}
+.tracker-vs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;text-align:center}
+.tvs-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:4px}
+.tvs-val{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;line-height:1}
+.tvs-unit{font-size:10px;color:var(--muted);margin-top:2px}
+.tvs-val.eaten{color:var(--accent);transition:color 0.4s}
+.tvs-val.remaining.ok{color:#10b981}
+.tvs-val.remaining.over{color:#ef4444}
+.tvs-val.target-v{color:var(--muted2)}
+
+.tracker-progress-wrap{height:8px;background:var(--border2);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.tracker-progress-fill{
+  height:100%;border-radius:999px;
+  background:var(--accent);
+  transition:width 0.5s cubic-bezier(.4,0,.2,1),background 0.3s;
+  max-width:100%;
+}
+
+.tracker-macro-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tmacro{background:var(--s2);border-radius:10px;padding:10px;text-align:center}
+.tmacro-label{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;margin-bottom:4px}
+.tmacro-val{font-family:'DM Mono',monospace;font-size:16px;font-weight:500}
+.tmacro-target{font-size:10px;color:var(--muted);margin-top:2px}
+.tmacro-bar{height:3px;border-radius:3px;margin-top:6px;background:var(--border2);overflow:hidden}
+.tmacro-bar-fill{height:100%;border-radius:3px;transition:width 0.4s}
+
+/* ADD TABS */
+.add-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.add-tab{
+  background:var(--s2);border:1px solid var(--border2);border-radius:8px;
+  padding:7px 13px;font-size:11px;font-weight:700;color:var(--muted2);
+  cursor:pointer;transition:all 0.18s;white-space:nowrap;
+}
+.add-tab:hover{border-color:var(--border2);color:var(--text)}
+.add-tab.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.add-panel{display:none}
+.add-panel.active{display:block}
+
+/* PRODUCT LABEL */
+.pl-note{
+  font-size:12px;color:var(--muted2);line-height:1.6;
+  margin-bottom:10px;padding:10px 12px;
+  background:var(--s2);border-radius:8px;
+}
+.pl-note b{color:var(--text)}
+.pl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.pl-field{display:flex;flex-direction:column;gap:5px}
+.pl-field-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted2);font-weight:700}
+.pl-grams-row{display:flex;gap:10px;align-items:flex-end;margin-top:4px}
+.pl-preview{
+  background:var(--accent-dim);border:1px solid var(--accent);
+  border-radius:10px;padding:10px 14px;flex-shrink:0;text-align:center;
+  transition:border-color 0.4s,background 0.4s;
+}
+.pl-preview-kcal{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--accent);transition:color 0.4s;line-height:1}
+.pl-preview-macros{font-size:11px;color:var(--muted2);margin-top:4px;font-family:'DM Mono',monospace}
+
+/* food input wrap override */
+.food-input-wrap{
+  background:var(--s1);border:1px solid var(--border2);border-radius:14px;
+  padding:14px;margin-bottom:10px;
+}
+.food-input-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px}
+.food-name-input{
+  background:var(--s2);border:1px solid var(--border2);border-radius:8px;
+  padding:9px 12px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;font-weight:500;
+  width:100%;outline:none;transition:border-color 0.2s;
+}
+.food-name-input:focus{border-color:var(--accent)}
+.food-name-input::placeholder{color:var(--muted)}
+.food-macros-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.macro-input{
+  background:var(--s2);border:1px solid var(--border2);border-radius:8px;
+  padding:8px 10px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;
+  width:100%;outline:none;transition:border-color 0.2s;text-align:center;
+}
+.macro-input:focus{border-color:var(--accent)}
+.macro-input::placeholder{color:var(--muted);font-size:11px}
+.add-btn{
+  background:var(--accent);color:#fff;border:none;
+  border-radius:8px;padding:9px 18px;font-family:'Syne',sans-serif;
+  font-size:12px;font-weight:800;cursor:pointer;letter-spacing:0.04em;
+  transition:opacity 0.2s,transform 0.15s;white-space:nowrap;
+}
+.add-btn:hover{opacity:0.85;transform:translateY(-1px)}
+.add-btn:active{transform:translateY(0)}
+
+/* quick foods */
+.quick-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:8px}
+.quick-foods{display:flex;flex-wrap:wrap;gap:6px}
+.qfood-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.qtab{
+  background:var(--s2);border:1px solid var(--border2);border-radius:999px;
+  padding:5px 14px;font-size:11px;color:var(--muted2);cursor:pointer;
+  font-weight:700;transition:all 0.18s;white-space:nowrap;
+}
+.qtab.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.qfood-panel{display:none}
+.qfood-panel.active{display:flex;flex-wrap:wrap;gap:6px}
+.qfood{
+  background:var(--s2);border:1px solid var(--border2);border-radius:999px;
+  padding:5px 12px;font-size:11px;color:var(--muted2);cursor:pointer;
+  font-family:'DM Mono',monospace;transition:all 0.18s;white-space:nowrap;
+}
+.qfood:hover{border-color:var(--accent);color:var(--accent)}
+
+/* grams row + hint */
+.grams-row{display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center;margin-bottom:10px}
+.grams-input{text-align:left!important}
+.fi-hint-wrap{display:flex;flex-direction:column;gap:2px}
+.fi-hint{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--accent);transition:color 0.4s}
+.fi-hint-note{font-size:10px;color:var(--muted);line-height:1.4}
+
+/* food log */
+.food-log{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto}
+.food-log::-webkit-scrollbar{width:3px}
+.food-log::-webkit-scrollbar-track{background:transparent}
+.food-log::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.food-item{
+  background:var(--s1);border:1px solid var(--border);border-radius:10px;
+  padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  animation:fu 0.25s ease both;
+}
+.food-item-left{flex:1;min-width:0}
+.food-item-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.food-item-macros{font-size:11px;color:var(--muted2);font-family:'DM Mono',monospace;margin-top:2px}
+.food-item-kcal{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--accent);transition:color 0.4s;flex-shrink:0}
+.food-item-del{
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:16px;padding:2px 4px;line-height:1;
+  transition:color 0.2s;flex-shrink:0;
+}
+.food-item-del:hover{color:#ef4444}
+.food-log-empty{
+  text-align:center;padding:24px;font-size:12px;color:var(--muted);
+  font-family:'DM Mono',monospace;
+}
+
+.wday-steps-row{margin-top:10px}
+.wday-steps-wrap{display:flex;align-items:center;gap:10px;margin-top:5px}
+.wday-steps-val{font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);font-weight:500;min-width:48px;text-align:right;transition:color 0.4s;flex-shrink:0}
+  background:none;border:1px solid var(--border2);border-radius:8px;
+  padding:6px 14px;color:var(--muted);font-family:'Syne',sans-serif;
+  font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;
+  letter-spacing:0.04em;
+}
+.clear-btn:hover{border-color:#ef4444;color:#ef4444}
+
+/* RECIPE BUILDER */
+.rc-ing-box{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:4px}
+.rc-totals-box{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:14px}
+.rc-total-cell{background:var(--s1);border-radius:8px;padding:10px;text-align:center}
+.rc-total-label{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;margin-bottom:4px}
+.rc-total-val{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--text)}
+.rc-ing-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;animation:fu 0.2s ease both}
+.rc-ing-item-left{flex:1;min-width:0}
+.rc-ing-item-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-ing-item-info{font-size:11px;color:var(--muted2);font-family:'DM Mono',monospace;margin-top:1px}
+.rc-ing-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:2px 4px;line-height:1;transition:color 0.2s;flex-shrink:0}
+.rc-ing-del:hover{color:#ef4444}
+
+/* ─── SKILL TRACKER ─────────────────────────────────────────── */
+.skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.skill-btn{background:var(--s1);border:1.5px solid var(--border);border-radius:12px;padding:11px 10px;cursor:pointer;text-align:left;transition:all 0.2s;user-select:none;-webkit-tap-highlight-color:transparent}
+.skill-btn:hover{border-color:var(--border2)}
+.skill-btn.selected{border-color:var(--accent);background:var(--accent-dim)}
+.skill-btn-top{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.skill-emoji{font-size:16px;flex-shrink:0}
+.skill-name{font-size:11px;font-weight:800;color:var(--text);line-height:1.2}
+.skill-cns-dots{display:flex;gap:3px;margin-top:5px}
+.cns-dot{width:5px;height:5px;border-radius:50%;background:var(--border2)}
+.cns-dot.on{background:var(--accent);transition:background 0.4s}
+.cns-panel{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px}
+.cns-panel-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.cns-panel-title{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted2)}
+.cns-panel-val{font-family:'DM Mono',monospace;font-size:22px;font-weight:500}
+.cns-track{height:8px;background:var(--border2);border-radius:999px;overflow:hidden;margin-bottom:8px}
+.cns-fill{height:100%;border-radius:999px;transition:width 0.6s cubic-bezier(.4,0,.2,1),background 0.4s}
+.cns-desc{font-size:12px;color:var(--muted2);line-height:1.6}
+.muscle-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.muscle-card{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.muscle-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.muscle-card-name{font-size:12px;font-weight:700;color:var(--text)}
+.m-intensity{font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px}
+.m-h{background:rgba(239,68,68,0.15);color:#ef4444}
+.m-m{background:rgba(234,179,8,0.15);color:#eab308}
+.m-l{background:rgba(16,185,129,0.15);color:#10b981}
+.muscle-rec{font-size:11px;color:var(--muted2);font-family:'DM Mono',monospace}
+.tip-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:6px}
+.tip-card-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.tip-row{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:12px;color:var(--muted2);line-height:1.6;align-items:flex-start}
+.tip-row:last-child{border-bottom:none}
+.tip-row strong{color:var(--text)}
+.tip-ico{font-size:15px;flex-shrink:0;margin-top:1px}
+.recovery-empty{text-align:center;padding:20px;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace}
+
+/* ── SKILL TRACKER ──────────────────────────────────────────── */
+.skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.skill-btn{
+  background:var(--s1);border:1.5px solid var(--border);border-radius:12px;
+  padding:10px 12px;cursor:pointer;transition:all 0.2s;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.skill-btn:hover{border-color:var(--border2)}
+.skill-btn.selected{border-color:var(--accent);background:var(--accent-dim)}
+.skill-btn-top{display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap}
+.skill-btn-ico{font-size:16px;flex-shrink:0}
+.skill-btn-name{font-size:12px;font-weight:700;color:var(--text);flex:1}
+.skill-btn-tag{font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:2px 7px;border-radius:999px;flex-shrink:0}
+.skill-btn-muscles{font-size:10px;color:var(--muted2);line-height:1.4}
+.skill-cat-label{font-size:10px;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted);font-weight:700;margin:14px 0 8px;grid-column:1/-1}
+.recovery-panel{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:12px}
+.recovery-panel-title{font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:12px}
+.muscle-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.muscle-chip{border-radius:8px;padding:8px 10px;border:1px solid transparent}
+.muscle-chip-name{font-size:12px;font-weight:600;color:var(--text)}
+.muscle-chip-rest{font-size:10px;margin-top:2px;font-family:'DM Mono',monospace}
+.cns-box{border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid}
+.cns-box-title{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;margin-bottom:6px}
+.cns-box-val{font-family:'DM Mono',monospace;font-size:28px;font-weight:500;line-height:1;margin-bottom:4px}
+.cns-box-desc{font-size:12px;line-height:1.6}
+.fatigue-tips{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.fatigue-tip{background:var(--s2);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted2);line-height:1.6;border-left:3px solid var(--accent);transition:border-color 0.4s}
+.fatigue-tip strong{color:var(--text)}
+.next-session-box{background:var(--s2);border-radius:10px;padding:12px;margin-top:10px}
+.next-session-title{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:8px}
+.next-session-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px}
+.next-session-row:last-child{border-bottom:none}
+.next-session-muscle{color:var(--muted2)}
+.next-session-when{font-family:'DM Mono',monospace;font-weight:600}
+
+@keyframes fd{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.s1{animation:fu 0.5s 0.16s ease both}
+.s2a{animation:fu 0.5s 0.22s ease both}
+.s3a{animation:fu 0.5s 0.28s ease both}
+.s4{animation:fu 0.5s 0.34s ease both}
+</style>
+</head>
+<body>
+<div class="ambient" id="ambient"></div>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-tag">Nutrition & Training Planner</div>
+  <h1>FUEL YOUR<br><span>GAINS.</span></h1>
+  <div class="hdr-sub">Interactive macro calculator + weekly burn planner</div>
+</div>
+
+<!-- STATS EDITOR -->
+<div class="stats-editor">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div class="stats-editor-title" style="margin-bottom:0">⚙️ Your Stats — drag to update everything</div>
+    <button onclick="resetState()" style="background:none;border:1px solid var(--border2);border-radius:8px;padding:5px 12px;color:var(--muted);font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;white-space:nowrap" onmouseover="this.style.borderColor='#ef4444';this.style.color='#ef4444'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--muted)'">↺ Reset</button>
+  </div>
+  <div class="stats-row">
+    <div class="stat-input-wrap">
+      <div class="stat-input-label">
+        Weight
+        <span id="weight-display">67.5 kg</span>
+      </div>
+      <input type="range" id="weight-slider" min="40" max="120" step="0.5" value="67.5">
+      <div class="stat-range-labels"><span>40kg</span><span>120kg</span></div>
+    </div>
+    <div class="stat-input-wrap">
+      <div class="stat-input-label">
+        Height
+        <span id="height-display">176 cm</span>
+      </div>
+      <input type="range" id="height-slider" min="140" max="210" step="1" value="176">
+      <div class="stat-range-labels"><span>140cm</span><span>210cm</span></div>
+    </div>
+    <div class="stat-input-wrap">
+      <div class="stat-input-label">
+        Age
+        <span id="age-display">17 yo</span>
+      </div>
+      <input type="range" id="age-slider" min="14" max="60" step="1" value="17">
+      <div class="stat-range-labels"><span>14</span><span>60</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE STRIP -->
+<div class="profile">
+  <div class="ptag"><b id="p-weight">67.5</b> kg</div>
+  <div class="ptag"><b id="p-height">176</b> cm</div>
+  <div class="ptag"><b id="p-age">17</b> yo</div>
+  <div class="ptag">BMR <b id="p-bmr">1,755</b> kcal</div>
+  <div class="ptag">Calisthenics Athlete</div>
+</div>
+
+<!-- GOAL SELECTOR -->
+<div class="goal-label">Select your goal — everything updates live</div>
+<div class="goal-grid">
+  <div class="gcard" data-goal="cut">
+    <div class="gcard-top"><div class="gcard-emoji">🔻</div><div class="gcard-badge">ACTIVE</div></div>
+    <div class="gcard-name">Cut</div>
+    <div class="gcard-desc">Lose fat, preserve muscle</div>
+    <div class="gcard-delta" style="color:#ef4444">−400 kcal/day</div>
+  </div>
+  <div class="gcard" data-goal="maintain">
+    <div class="gcard-top"><div class="gcard-emoji">⚖️</div><div class="gcard-badge">ACTIVE</div></div>
+    <div class="gcard-name">Maintain</div>
+    <div class="gcard-desc">Recomp — fat out, muscle in</div>
+    <div class="gcard-delta" style="color:#10b981">±0 kcal/day</div>
+  </div>
+  <div class="gcard active" data-goal="lean-bulk">
+    <div class="gcard-top"><div class="gcard-emoji">📈</div><div class="gcard-badge rec-badge">RECOMMENDED</div></div>
+    <div class="gcard-name">Lean Bulk</div>
+    <div class="gcard-desc">Slow, clean muscle gain</div>
+    <div class="gcard-delta" style="color:#6366f1">+250 kcal/day</div>
+  </div>
+  <div class="gcard" data-goal="bulk">
+    <div class="gcard-top"><div class="gcard-emoji">💪</div><div class="gcard-badge">ACTIVE</div></div>
+    <div class="gcard-name">Bulk</div>
+    <div class="gcard-desc">Aggressive mass phase</div>
+    <div class="gcard-delta" style="color:#f97316">+500 kcal/day</div>
+  </div>
+</div>
+
+<!-- DAILY TARGETS -->
+<div class="section s1">
+  <div class="sec-head">
+    <div class="sec-title">Daily Calorie Targets</div>
+    <div class="sec-note">Brisk walk + standard session</div>
+  </div>
+  <div class="day-targets">
+    <div class="dtcard">
+      <div class="dtcard-type">🔥 Training Day</div>
+      <div class="dtcard-burn-label">You burn (TDEE)</div>
+      <div class="dtcard-burn-val" id="tdee-train">—</div>
+      <div class="dtcard-divider"></div>
+      <div class="dtcard-eat-label">You eat (target)</div>
+      <div class="dtcard-eat-val" id="target-train">—</div>
+      <div class="dtcard-eat-unit">kcal</div>
+    </div>
+    <div class="dtcard">
+      <div class="dtcard-type">😴 Rest Day</div>
+      <div class="dtcard-burn-label">You burn (TDEE)</div>
+      <div class="dtcard-burn-val" id="tdee-rest">—</div>
+      <div class="dtcard-divider"></div>
+      <div class="dtcard-eat-label">You eat (target)</div>
+      <div class="dtcard-eat-val" id="target-rest">—</div>
+      <div class="dtcard-eat-unit">kcal</div>
+    </div>
+  </div>
+</div>
+
+<!-- MACROS -->
+<div class="section s2a">
+  <div class="sec-head">
+    <div class="sec-title">Macro Breakdown</div>
+    <div class="sec-note">Training day targets</div>
+  </div>
+  <div class="macro-bar-wrap">
+    <div class="macro-bar-seg macro-bar-p" id="bar-p" style="width:20%"></div>
+    <div class="macro-bar-seg macro-bar-c" id="bar-c" style="width:60%"></div>
+    <div class="macro-bar-seg macro-bar-f" id="bar-f" style="width:20%"></div>
+  </div>
+  <div class="macro-cards">
+    <div class="mcard mp">
+      <div class="mcard-icon">🍗</div>
+      <div class="mcard-label">Protein</div>
+      <div class="mcard-g" id="macro-p-g">—</div>
+      <div class="mcard-kcal" id="macro-p-kcal">—</div>
+      <div class="mcard-pct" id="macro-p-pct">—</div>
+      <div class="mcard-bar" style="width:100%"></div>
+    </div>
+    <div class="mcard mc">
+      <div class="mcard-icon">🍚</div>
+      <div class="mcard-label">Carbs</div>
+      <div class="mcard-g" id="macro-c-g">—</div>
+      <div class="mcard-kcal" id="macro-c-kcal">—</div>
+      <div class="mcard-pct" id="macro-c-pct">—</div>
+      <div class="mcard-bar" style="width:100%"></div>
+    </div>
+    <div class="mcard mf">
+      <div class="mcard-icon">🥑</div>
+      <div class="mcard-label">Fat</div>
+      <div class="mcard-g" id="macro-f-g">—</div>
+      <div class="mcard-kcal" id="macro-f-kcal">—</div>
+      <div class="mcard-pct" id="macro-f-pct">—</div>
+      <div class="mcard-bar" style="width:100%"></div>
+    </div>
+  </div>
+  <div class="food-equiv" id="food-equiv"></div>
+</div>
+
+<!-- WEEKLY PLANNER -->
+<div class="section s3a">
+  <div class="sec-head">
+    <div class="sec-title">Weekly Planner</div>
+    <div class="sec-note">Customize each day</div>
+  </div>
+  <div class="week-days" id="week-days"></div>
+  <div class="week-summary">
+    <div class="wsum"><div class="wsum-label">Weekly Burn</div><div class="wsum-val" id="wk-burn">—</div><div class="wsum-unit">kcal total</div></div>
+    <div class="wsum"><div class="wsum-label">Weekly Eat</div><div class="wsum-val" id="wk-eat">—</div><div class="wsum-unit">kcal target</div></div>
+    <div class="wsum"><div class="wsum-label">Avg Burn</div><div class="wsum-val" id="wk-avg-burn">—</div><div class="wsum-unit">kcal/day</div></div>
+    <div class="wsum"><div class="wsum-label">Avg Eat</div><div class="wsum-val" id="wk-avg-eat">—</div><div class="wsum-unit">kcal/day</div></div>
+  </div>
+</div>
+
+<!-- FOOD TRACKER -->
+<div class="section s3a">
+  <div class="tracker-header">
+    <div class="sec-title">🍽️ Today's Food Log</div>
+    <button class="clear-btn" id="clear-log-btn">Clear Day</button>
+  </div>
+  <div id="tr-day-info" style="background:var(--s2);border-radius:10px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:2px">Today</div>
+      <div style="font-size:13px;font-weight:800;color:var(--text)" id="tr-today-label">—</div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:2px">Est. Burn</div>
+      <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:var(--muted2)" id="tr-today-burn">—</div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:2px">Training</div>
+      <div style="font-size:12px;font-weight:600;color:var(--muted2)" id="tr-today-train">—</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:2px">Steps</div>
+      <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:var(--muted2)" id="tr-today-steps">—</div>
+    </div>
+  </div>
+
+  <!-- summary -->
+  <div class="tracker-summary">
+    <div class="tracker-vs">
+      <div>
+        <div class="tvs-label">Eaten</div>
+        <div class="tvs-val eaten" id="tr-eaten">0</div>
+        <div class="tvs-unit">kcal</div>
+      </div>
+      <div>
+        <div class="tvs-label">Target</div>
+        <div class="tvs-val target-v" id="tr-target">—</div>
+        <div class="tvs-unit">kcal</div>
+      </div>
+      <div>
+        <div class="tvs-label">Left</div>
+        <div class="tvs-val remaining ok" id="tr-remaining">—</div>
+        <div class="tvs-unit" id="tr-remaining-label">kcal left</div>
+      </div>
+    </div>
+    <div class="tracker-progress-wrap">
+      <div class="tracker-progress-fill" id="tr-progress" style="width:0%"></div>
+    </div>
+    <div class="tracker-macro-row">
+      <div class="tmacro">
+        <div class="tmacro-label">Protein</div>
+        <div class="tmacro-val" id="tr-p" style="color:#6366f1">0g</div>
+        <div class="tmacro-target" id="tr-p-target">/ —g</div>
+        <div class="tmacro-bar"><div class="tmacro-bar-fill" id="tr-p-fill" style="width:0%;background:#6366f1"></div></div>
+      </div>
+      <div class="tmacro">
+        <div class="tmacro-label">Carbs</div>
+        <div class="tmacro-val" id="tr-c" style="color:#f59e0b">0g</div>
+        <div class="tmacro-target" id="tr-c-target">/ —g</div>
+        <div class="tmacro-bar"><div class="tmacro-bar-fill" id="tr-c-fill" style="width:0%;background:#f59e0b"></div></div>
+      </div>
+      <div class="tmacro">
+        <div class="tmacro-label">Fat</div>
+        <div class="tmacro-val" id="tr-f" style="color:#ec4899">0g</div>
+        <div class="tmacro-target" id="tr-f-target">/ —g</div>
+        <div class="tmacro-bar"><div class="tmacro-bar-fill" id="tr-f-fill" style="width:0%;background:#ec4899"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- input tabs -->
+  <div class="food-input-wrap">
+    <div class="add-tabs">
+      <div class="add-tab active" data-panel="panel-quick">⚡ Quick Add</div>
+      <div class="add-tab" data-panel="panel-manual">✏️ Manual</div>
+      <div class="add-tab" data-panel="panel-label">📦 Product Label</div>
+      <div class="add-tab" data-panel="panel-recipe">🍲 Recipe</div>
+    </div>
+
+    <!-- QUICK ADD -->
+    <div class="add-panel active" id="panel-quick">
+      <div class="quick-label" style="margin-top:4px">Tap a food to add it</div>
+      <div class="qfood-tabs" id="qfood-tabs"></div>
+      <div id="qfood-panels"></div>
+    </div>
+
+    <!-- MANUAL -->
+    <div class="add-panel" id="panel-manual">
+      <div class="food-input-row" style="margin-top:4px">
+        <input class="food-name-input" id="fi-name" type="text" placeholder="Food name (e.g. Rice, Eggs, Chicken)">
+        <button class="add-btn" id="fi-add-btn">ADD</button>
+      </div>
+      <div class="food-macros-row">
+        <input class="macro-input" id="fi-kcal" type="number" placeholder="kcal" min="0">
+        <input class="macro-input" id="fi-p"    type="number" placeholder="P (g)" min="0">
+        <input class="macro-input" id="fi-c"    type="number" placeholder="C (g)" min="0">
+        <input class="macro-input" id="fi-f"    type="number" placeholder="F (g)" min="0">
+      </div>
+      <div class="grams-row">
+        <input class="macro-input grams-input" id="fi-grams" type="number" placeholder="Grams eaten (optional)" min="0" step="1">
+        <div class="fi-hint-wrap"><span id="fi-hint" class="fi-hint" style="display:none"></span><span class="fi-hint-note">Fill grams → values treated as per 100g</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:4px">🥩 Raw weight (g) <span style="color:var(--muted);font-size:9px;font-weight:400">optional</span></div>
+          <input class="macro-input" id="fi-raw" type="number" placeholder="Before cook" min="0" step="1">
+        </div>
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:4px">🍳 Cooked weight (g) <span style="color:var(--muted);font-size:9px;font-weight:400">optional</span></div>
+          <input class="macro-input" id="fi-cooked" type="number" placeholder="After cook" min="0" step="1">
+        </div>
+      </div>
+      <div id="fi-cook-note" style="display:none;font-size:10px;font-family:'DM Mono',monospace;color:var(--accent);margin-bottom:8px;padding:6px 10px;background:var(--s2);border-radius:8px;transition:color 0.4s"></div>
+      <!-- live macro preview -->
+      <div id="fi-live-preview" style="display:none;background:var(--accent-dim);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;margin-bottom:8px;transition:background 0.4s,border-color 0.4s">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center">
+          <div><div style="font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:3px">kcal</div><div id="fi-prev-kcal" style="font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:var(--accent);transition:color 0.4s">0</div></div>
+          <div><div style="font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:3px">Protein</div><div id="fi-prev-p" style="font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:#6366f1">0g</div></div>
+          <div><div style="font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:3px">Carbs</div><div id="fi-prev-c" style="font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:#f59e0b">0g</div></div>
+          <div><div style="font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:3px">Fat</div><div id="fi-prev-f" style="font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:#ec4899">0g</div></div>
+        </div>
+      </div>
+    </div><!-- /panel-manual -->
+
+    <!-- PRODUCT LABEL -->
+    <div class="add-panel" id="panel-label">
+      <div class="pl-note">Enter info from the box — <b>per 100g</b> — then set how much you ate. Save it to reuse anytime.</div>
+
+      <!-- saved products list -->
+      <div id="pl-saved-wrap" style="display:none;margin-bottom:12px">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:8px">📁 Saved Products</div>
+        <div id="pl-saved-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+
+      <input class="food-name-input" id="pl-name" type="text" placeholder="Product name (e.g. Oat Cookies)" style="margin-bottom:8px">
+      <div class="pl-grid">
+        <div class="pl-field">
+          <div class="pl-field-label">⚡ kcal / 100g</div>
+          <input class="macro-input" id="pl-kcal" type="number" placeholder="e.g. 420" min="0">
+        </div>
+        <div class="pl-field">
+          <div class="pl-field-label">🍗 Protein / 100g</div>
+          <input class="macro-input" id="pl-p" type="number" placeholder="e.g. 8" min="0">
+        </div>
+        <div class="pl-field">
+          <div class="pl-field-label">🍚 Carbs / 100g</div>
+          <input class="macro-input" id="pl-c" type="number" placeholder="e.g. 60" min="0">
+        </div>
+        <div class="pl-field">
+          <div class="pl-field-label">🥑 Fat / 100g</div>
+          <input class="macro-input" id="pl-f" type="number" placeholder="e.g. 18" min="0">
+        </div>
+      </div>
+      <div class="pl-grams-row">
+        <div class="pl-field" style="flex:1">
+          <div class="pl-field-label">📏 How much did you eat?</div>
+          <input class="macro-input" id="pl-grams" type="number" placeholder="Grams you ate" min="0" step="1" style="text-align:left">
+        </div>
+        <div class="pl-preview" id="pl-preview" style="display:none">
+          <div class="pl-preview-kcal" id="pl-prev-kcal">0 kcal</div>
+          <div class="pl-preview-macros" id="pl-prev-macros">P:0g C:0g F:0g</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:4px">🥩 Raw weight (g) <span style="color:var(--muted);font-size:9px;font-weight:400">optional</span></div>
+          <input class="macro-input" id="pl-raw" type="number" placeholder="Before cook" min="0" step="1">
+        </div>
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:4px">🍳 Cooked weight (g) <span style="color:var(--muted);font-size:9px;font-weight:400">optional</span></div>
+          <input class="macro-input" id="pl-cooked" type="number" placeholder="After cook" min="0" step="1">
+        </div>
+      </div>
+      <div id="pl-cook-note" style="display:none;font-size:10px;font-family:'DM Mono',monospace;color:var(--accent);margin-top:6px;padding:6px 10px;background:var(--s2);border-radius:8px;transition:color 0.4s"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+        <button class="add-btn" id="pl-save-btn" style="background:var(--s2);border:1px solid var(--border2);color:var(--muted2)">💾 Save Product</button>
+        <button class="add-btn" id="pl-add-btn">ADD TO LOG</button>
+      </div>
+    </div>
+
+    <!-- RECIPE BUILDER -->
+    <div class="add-panel" id="panel-recipe">
+
+      <!-- saved recipes -->
+      <div id="rc-saved-wrap" style="display:none;margin-bottom:12px">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:8px">📁 Saved Recipes</div>
+        <div id="rc-saved-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+
+      <input class="food-name-input" id="rc-name" type="text" placeholder="Recipe name (e.g. Lentil Stew, Rice & Chicken)" style="margin-bottom:10px">
+
+      <!-- ingredient adder -->
+      <div class="rc-ing-box">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:8px">➕ Add Ingredient</div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:6px">
+          <input class="food-name-input" id="rc-ing-name" type="text" placeholder="Ingredient name">
+          <input class="macro-input" id="rc-ing-grams" type="number" placeholder="g" min="0" step="1" style="width:70px;text-align:center">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:8px">
+          <input class="macro-input" id="rc-ing-kcal" type="number" placeholder="kcal/100g" min="0">
+          <input class="macro-input" id="rc-ing-p"    type="number" placeholder="P/100g" min="0">
+          <input class="macro-input" id="rc-ing-c"    type="number" placeholder="C/100g" min="0">
+          <input class="macro-input" id="rc-ing-f"    type="number" placeholder="F/100g" min="0">
+        </div>
+        <button class="add-btn" id="rc-ing-add-btn" style="width:100%;background:var(--s2);border:1px solid var(--border2);color:var(--muted2);font-size:12px">+ Add Ingredient</button>
+      </div>
+
+      <!-- ingredient list -->
+      <div id="rc-ing-list" style="display:flex;flex-direction:column;gap:5px;margin:10px 0"></div>
+
+      <!-- totals -->
+      <div id="rc-totals" style="display:none">
+        <div class="rc-totals-box">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:10px">📊 Recipe Totals</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px">
+            <div class="rc-total-cell"><div class="rc-total-label">Raw Weight</div><div class="rc-total-val" id="rc-total-raw">0g</div></div>
+            <div class="rc-total-cell"><div class="rc-total-label">Calories</div><div class="rc-total-val" id="rc-total-kcal" style="color:var(--accent)">0</div></div>
+            <div class="rc-total-cell"><div class="rc-total-label">Protein</div><div class="rc-total-val" style="color:#6366f1" id="rc-total-p">0g</div></div>
+            <div class="rc-total-cell"><div class="rc-total-label">Carbs</div><div class="rc-total-val" style="color:#f59e0b" id="rc-total-c">0g</div></div>
+          </div>
+
+          <!-- cooked weight + portion -->
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:10px">⚖️ Weights & Your Portion</div>
+
+          <div style="background:var(--s2);border-radius:10px;padding:12px;margin-bottom:10px;font-size:12px;color:var(--muted2);line-height:1.7">
+            Ingredients above = <b style="color:var(--text)">raw weight</b>. Cooking reduces water → dish gets lighter. Enter both weights so the app scales macros accurately to what you actually ate.
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+            <div>
+              <div class="pl-field-label" style="margin-bottom:5px">🥩 Raw Total (g)</div>
+              <input class="macro-input" id="rc-raw" type="number" placeholder="Before cook" min="0" step="1" style="width:100%;text-align:left">
+            </div>
+            <div>
+              <div class="pl-field-label" style="margin-bottom:5px">🍳 Cooked Total (g)</div>
+              <input class="macro-input" id="rc-cooked" type="number" placeholder="After cook" min="0" step="1" style="width:100%;text-align:left">
+            </div>
+            <div>
+              <div class="pl-field-label" style="margin-bottom:5px">🍽️ My Portion (g)</div>
+              <input class="macro-input" id="rc-portion" type="number" placeholder="I ate this" min="0" step="1" style="width:100%;text-align:left">
+            </div>
+          </div>
+
+          <!-- ratio hint -->
+          <div id="rc-ratio-hint" style="display:none;font-size:11px;font-family:'DM Mono',monospace;color:var(--muted2);margin-bottom:10px;padding:8px 10px;background:var(--s1);border-radius:8px;line-height:1.6"></div>
+
+          <!-- portion preview -->
+          <div id="rc-portion-preview" style="display:none;background:var(--accent-dim);border:1px solid var(--accent);border-radius:10px;padding:12px;text-align:center;margin-bottom:10px;transition:border-color 0.4s,background 0.4s">
+            <div id="rc-prev-kcal" style="font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--accent);transition:color 0.4s;line-height:1">0 kcal</div>
+            <div id="rc-prev-macros" style="font-size:12px;color:var(--muted2);margin-top:4px;font-family:'DM Mono',monospace">P:0g C:0g F:0g</div>
+            <div id="rc-prev-note" style="font-size:10px;color:var(--muted);margin-top:4px"></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="add-btn" id="rc-save-btn" style="background:var(--s2);border:1px solid var(--border2);color:var(--muted2)">💾 Save Recipe</button>
+            <button class="add-btn" id="rc-add-btn">ADD TO LOG</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="rc-clear-btn" style="display:none;width:100%;margin-top:8px;background:none;border:1px solid var(--border2);border-radius:8px;padding:7px;color:var(--muted);font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer">🗑️ Clear Recipe</button>
+    </div>
+  </div>
+
+  <!-- quick food modal -->
+  <div id="quick-modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:100;backdrop-filter:blur(4px)"></div>
+  <div id="quick-modal" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:101;width:calc(100% - 32px);max-width:340px">
+    <div style="background:#141825;border:1px solid var(--border2);border-radius:18px;padding:20px">
+      <div id="qm-title" style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:14px"></div>
+
+      <!-- mode toggle -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px">
+        <button id="qm-mode-grams" onclick="setQMMode('grams')"
+          style="padding:8px;border-radius:8px;border:1.5px solid var(--accent);background:var(--accent-dim);color:var(--accent);font-family:'Syne',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:all 0.2s">
+          📏 Grams
+        </button>
+        <button id="qm-mode-count" onclick="setQMMode('count')"
+          style="padding:8px;border-radius:8px;border:1.5px solid var(--border2);background:var(--s2);color:var(--muted2);font-family:'Syne',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:all 0.2s">
+          🔢 Count
+        </button>
+      </div>
+
+      <div id="qm-input-label" style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">Grams</div>
+      <input id="qm-grams" type="number" min="1" step="1"
+        style="width:100%;background:var(--s2);border:1px solid var(--accent);border-radius:10px;padding:12px;color:var(--text);font-family:'DM Mono',monospace;font-size:20px;font-weight:500;outline:none;text-align:center;margin-bottom:10px;transition:border-color 0.4s">
+
+      <!-- cook weight toggle -->
+      <div style="margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:6px" onclick="toggleQMCook()">
+          <div id="qm-cook-toggle-ico" style="font-size:14px">🍳</div>
+          <div style="font-size:11px;color:var(--muted2);font-weight:600">This food was cooked (tap to adjust)</div>
+          <div id="qm-cook-arrow" style="font-size:10px;color:var(--muted);margin-left:auto">▼</div>
+        </div>
+        <div id="qm-cook-panel" style="display:none;background:var(--s2);border-radius:10px;padding:10px;border:1px solid var(--border2)">
+          <div style="font-size:10px;color:var(--muted2);line-height:1.6;margin-bottom:8px">Cooking changes weight — enter raw vs cooked to get accurate macros for what you ate.</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:4px">🥩 Raw (g)</div>
+              <input id="qm-raw" type="number" min="1" step="1" placeholder="Before cook"
+                style="width:100%;background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:8px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;outline:none;text-align:center">
+            </div>
+            <div>
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:4px">🍳 Cooked (g)</div>
+              <input id="qm-cooked" type="number" min="1" step="1" placeholder="After cook"
+                style="width:100%;background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:8px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;outline:none;text-align:center">
+            </div>
+          </div>
+          <div id="qm-cook-ratio" style="display:none;font-size:10px;font-family:'DM Mono',monospace;color:var(--accent);margin-top:6px;text-align:center;transition:color 0.4s"></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+        <div style="background:var(--s2);border-radius:10px;padding:10px;text-align:center">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px">Calories</div>
+          <div id="qm-kcal" style="font-family:'DM Mono',monospace;font-size:18px;color:var(--accent);font-weight:500;transition:color 0.4s">—</div>
+        </div>
+        <div style="background:var(--s2);border-radius:10px;padding:10px;text-align:center">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px">Protein</div>
+          <div id="qm-p" style="font-family:'DM Mono',monospace;font-size:18px;color:#6366f1;font-weight:500">—</div>
+        </div>
+        <div style="background:var(--s2);border-radius:10px;padding:10px;text-align:center">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px">Carbs</div>
+          <div id="qm-c" style="font-family:'DM Mono',monospace;font-size:18px;color:#f59e0b;font-weight:500">—</div>
+        </div>
+        <div style="background:var(--s2);border-radius:10px;padding:10px;text-align:center">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px">Fat</div>
+          <div id="qm-f" style="font-family:'DM Mono',monospace;font-size:18px;color:#ec4899;font-weight:500">—</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button id="qm-cancel"  style="background:var(--s2);border:1px solid var(--border2);border-radius:10px;padding:12px;color:var(--muted2);font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer">Cancel</button>
+        <button id="qm-confirm" style="background:var(--accent);border:none;border-radius:10px;padding:12px;color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:background 0.4s">Add ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- log list -->
+  <div class="food-log" id="food-log"></div>
+
+  <!-- weekly history -->
+  <div style="margin-top:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div class="sec-title" style="font-size:11px">📅 Weekly History</div>
+      <button onclick="clearHistory()" style="background:none;border:1px solid var(--border2);border-radius:7px;padding:4px 10px;color:var(--muted);font-family:'Syne',sans-serif;font-size:10px;font-weight:700;cursor:pointer" onmouseover="this.style.color='#ef4444';this.style.borderColor='#ef4444'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border2)'">Clear History</button>
+    </div>
+    <div id="history-empty" style="text-align:center;padding:20px;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace">No history yet — your logged days will appear here 📊</div>
+    <div id="history-list" style="display:flex;flex-direction:column;gap:8px"></div>
+
+    <!-- best days -->
+    <div id="best-days-wrap" style="display:none;margin-top:14px">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:10px">🏆 Best Managed Days</div>
+      <div id="best-days-list" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GUIDE -->
+<div class="section s4">
+  <div class="sec-head">
+    <div class="sec-title">Your Personalised Guide</div>
+    <div class="sec-note" id="guide-goal-label">Lean Bulk</div>
+  </div>
+  <div class="guide-cards" id="guide-cards"></div>
+  <div class="big-notice" id="big-notice"></div>
+</div>
+
+<!-- SKILL RECOVERY TRACKER -->
+<div class="section s4" style="animation-delay:0.42s">
+  <div class="sec-head">
+    <div class="sec-title">🤸 Skill & Recovery Tracker</div>
+    <button id="skill-clear-btn" onclick="clearSkills()" style="background:none;border:1px solid var(--border2);border-radius:8px;padding:5px 12px;color:var(--muted);font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer" onmouseover="this.style.borderColor='#ef4444';this.style.color='#ef4444'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--muted)'">↺ Clear</button>
+  </div>
+  <div style="font-size:12px;color:var(--muted2);margin-bottom:14px;line-height:1.6">Tap every skill you trained today — get muscles worked, recovery time, and CNS load.</div>
+
+  <div class="skill-grid" id="skill-grid"></div>
+
+  <div id="recovery-output" style="display:none">
+    <!-- CNS box -->
+    <div class="cns-box" id="cns-box">
+      <div class="cns-box-title" id="cns-title">CNS Recovery</div>
+      <div class="cns-box-val" id="cns-val">—</div>
+      <div class="cns-box-desc" id="cns-desc">—</div>
+    </div>
+
+    <!-- muscles -->
+    <div class="recovery-panel">
+      <div class="recovery-panel-title">💪 Muscles Worked & Rest Needed</div>
+      <div class="muscle-grid" id="muscle-grid"></div>
+
+      <!-- next session -->
+      <div class="next-session-box">
+        <div class="next-session-title">⏱ Earliest Full-Effort Session Per Muscle</div>
+        <div id="next-session-list"></div>
+      </div>
+    </div>
+
+    <!-- if training again soon -->
+    <div class="recovery-panel" style="margin-top:10px">
+      <div class="recovery-panel-title">⚡ Training Again Before Full Recovery?</div>
+      <div class="fatigue-tips" id="fatigue-tips"></div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+// ─── CONSTANTS ───────────────────────────────────────────────
+
+const GOALS = {
+  cut:        { label:'Cut',       emoji:'🔻', color:'#ef4444', colorDim:'rgba(239,68,68,0.12)',   colorGlow:'rgba(239,68,68,0.2)',   delta:-400, prot:2.2, fat_pct:0.22, recommended:false },
+  maintain:   { label:'Maintain',  emoji:'⚖️', color:'#10b981', colorDim:'rgba(16,185,129,0.12)',  colorGlow:'rgba(16,185,129,0.2)',  delta:0,    prot:2.0, fat_pct:0.24, recommended:false },
+  'lean-bulk':{ label:'Lean Bulk', emoji:'📈', color:'#6366f1', colorDim:'rgba(99,102,241,0.12)',  colorGlow:'rgba(99,102,241,0.25)', delta:250,  prot:2.0, fat_pct:0.25, recommended:true  },
+  bulk:       { label:'Bulk',      emoji:'💪', color:'#f97316', colorDim:'rgba(249,115,22,0.12)',  colorGlow:'rgba(249,115,22,0.2)',  delta:500,  prot:1.8, fat_pct:0.27, recommended:false },
+};
+
+// base kcal values at 67.5kg, 10k steps
+const WALK_BASE = {
+  none:0, slow:230, easy:290, moderate:340, brisk:400, power:480, incline:540
+};
+const WALK_LABELS = {
+  none:'No Walk', slow:'Slow 3km/h', easy:'Easy 4km/h', moderate:'Moderate 5km/h',
+  brisk:'Brisk 6km/h', power:'Power 7km/h', incline:'Incline'
+};
+const TRAIN = {
+  rest:0, recovery:100, deload:250, skill:320, standard:480, volume:620, max:780, double:1200
+};
+const TRAIN_LABELS = {
+  rest:'Rest Day', recovery:'Active Recovery', deload:'Deload Session', skill:'Skill Work',
+  standard:'Standard Session', volume:'High Volume', max:'Max Effort', double:'Double Session'
+};
+const TRAIN_DESC = {
+  rest:     { ico:'😴', color:'#6366f1', short:'Zero training', desc:'Complete physical and neurological rest. No gym, no statics, no cardio. Just sleep, eat, walk casually. Your body grows and repairs on rest days — not during training. At least 1 per week is mandatory.' },
+  recovery: { ico:'🧘', color:'#10b981', short:'Light movement only', desc:'Active recovery means moving without any real load. Stretching, mobility work, light walks, foam rolling, easy swimming. Heart rate stays low. No sets, no reps, no holds. Think of it as maintenance for your joints and nervous system, not training.' },
+  deload:   { ico:'🔽', color:'#22d3a5', short:'50–60% of normal intensity', desc:'A deload is a real training session but dialed back intentionally. You show up, you do your movements, but volume is cut in half and intensity is kept easy. The goal is to maintain the neural pattern of each skill without accumulating more fatigue. Done right, you come back stronger the following week.' },
+  skill:    { ico:'🎯', color:'#f59e0b', short:'Technique and neural practice', desc:'Skill sessions focus on handstand balance, OAH, planche/FL positions — movements that demand precision, not just strength. Volume is low, rest periods are long (2–5 min between sets), and quality is everything. These sessions are neurologically expensive even if muscles barely feel it.' },
+  standard: { ico:'💪', color:'#f97316', short:'Your normal training day', desc:'A typical session — pulling and pushing work, skill progressions, strength sets. You train at your usual intensity and volume. You should feel worked but not destroyed. This is the backbone of your week, the session you can repeat 3–4 times without accumulating dangerous fatigue.' },
+  volume:   { ico:'🔥', color:'#ef4444', short:'High reps, high sets, shorter rest', desc:'Volume days push more total work than standard. More sets, supersets, shorter rest periods, conditioning mixed in. You are accumulating training stress deliberately to drive adaptation. Expect to be noticeably fatigued after. Needs adequate recovery before next heavy session.' },
+  max:      { ico:'💀', color:'#ef4444', short:'Maximum effort — PR attempts', desc:'Max effort days are when you go for personal records, attempt max holds, max reps, or hardest progressions. Everything is pushed to the limit. CNS is fully loaded. These sessions should be rare — once a week at most — and followed by at least 48–72h of lighter work.' },
+  double:   { ico:'⚡', color:'#a78bfa', short:'Two sessions in one day', desc:'Two separate training sessions: typically skill or technique in the morning, strength or conditioning in the evening. For advanced athletes only. Requires elite recovery, very high calorie intake, and at least 5–6h between sessions. Overuse leads to rapid CNS burnout. Use sparingly.' },
+};
+
+const GUIDE = {
+  cut:[
+    {ico:'🍗',title:'Protein is #1',body:'Always hit your protein target first, then fill carbs/fat around it. High protein during a cut is what preserves your muscle.',highlight:false},
+    {ico:'⚠️',title:"Don't go too low",body:'At 17, never drop below <strong>2,400 kcal</strong> on training days. Still growing — big deficits hurt hormones and progress.',highlight:true},
+    {ico:'🔄',title:'Calorie cycle',body:'Eat a bit more on hard sessions, a bit less on rest/deload. Hits your weekly deficit while keeping energy for training.',highlight:false},
+    {ico:'⏱️',title:'Keep cuts short',body:'Limit cuts to <strong>6–8 weeks max</strong> at your age, then return to maintenance or lean bulk. Short and sharp beats long and drawn-out.',highlight:false},
+  ],
+  maintain:[
+    {ico:'🔄',title:'Recomp Zone',body:'At maintenance you can <strong>lose fat AND build muscle</strong> simultaneously. The recomp sweet spot — especially effective at 17.',highlight:true},
+    {ico:'📏',title:'Scale means nothing',body:"The scale won't move much but your body is changing. Track mirror, measurements, and training performance instead.",highlight:false},
+    {ico:'🎯',title:'Consistency wins',body:'Hit your targets <strong>6 out of 7 days</strong>. One off-day changes nothing. A month of consistency changes everything.',highlight:false},
+    {ico:'📊',title:'Adjust monthly',body:'Losing weight after 2 weeks? Add 150 kcal. Gaining? Drop 150. Maintenance is a moving target — recalibrate as you go.',highlight:false},
+  ],
+  'lean-bulk':[
+    {ico:'⭐',title:'Best choice at 17',body:'A small surplus fuels muscle building, skill progression, and growth simultaneously. <strong>Optimal phase for your age and sport.</strong>',highlight:true},
+    {ico:'📈',title:'Slow = clean',body:'250 kcal surplus ≈ <strong>0.2–0.3kg gained per week</strong> — mostly muscle. Far less fat than a traditional bulk.',highlight:false},
+    {ico:'💪',title:'Skill gains too',body:'Well-fed athletes learn skills faster. Planche and front lever progressions respond better when your body has enough fuel.',highlight:false},
+    {ico:'😴',title:'Sleep = gains',body:'GH spikes hard during deep sleep at 17. <strong>8–9 hours</strong> is literally part of your training — non-negotiable.',highlight:false},
+  ],
+  bulk:[
+    {ico:'📐',title:'Room to grow',body:'At your height and weight you have solid room to add quality mass. A bulk phase makes sense before hitting your natural frame limit.',highlight:false},
+    {ico:'👁️',title:'Watch fat gain',body:'Check mirror and waist every <strong>2 weeks</strong>. Gaining more than 0.5kg/week? Drop 200 kcal — too much is going to fat.',highlight:true},
+    {ico:'🍚',title:'Carbs are your friend',body:'500+ kcal surplus means lots of carbs. Use <strong>rice, oats, fruits, potatoes</strong>. Food quality matters even in surplus.',highlight:false},
+    {ico:'📅',title:'Limit to 3–4 months',body:'Bulk hard, then cut or maintain. Assess, adjust, repeat. Staying in a bulk forever wastes time and adds unnecessary fat.',highlight:false},
+  ],
+};
+
+const NOTICES = {
+  cut:`<span class="nt">⚠️ Reminder:</span> You're 17, growing, and an active calisthenics athlete. If you cut, keep it <strong>short (6–8 weeks)</strong> and never go below 2,400 kcal on training days.`,
+  maintain:`<span class="nt">↗️ Recomp note:</span> Maintenance is underrated. You'll likely get stronger and look better at the same weight. Track <strong>skill progress and measurements</strong>, not just the scale.`,
+  'lean-bulk':`<span class="nt">✅ For your current training:</span> On a standard session day aim for <strong>your training day target</strong>. Don't jump straight to max effort sessions — build intensity back gradually over 3–4 days.`,
+  bulk:`<span class="nt">💪 Bulk tip:</span> Get most of your surplus from <strong>carbs around training</strong> — pre/post workout is the best time to load calories. Maximises muscle use of the extra fuel.`,
+};
+
+// ─── STATE ───────────────────────────────────────────────────
+const DEFAULT_STATE = {
+  goal:'lean-bulk',
+  weight:67.5,
+  height:176,
+  age:17,
+  week:[
+    {day:'Monday',    train:'standard', walk:'brisk',    steps:10000},
+    {day:'Tuesday',   train:'volume',   walk:'brisk',    steps:10000},
+    {day:'Wednesday', train:'skill',    walk:'brisk',    steps:10000},
+    {day:'Thursday',  train:'standard', walk:'brisk',    steps:10000},
+    {day:'Friday',    train:'volume',   walk:'brisk',    steps:10000},
+    {day:'Saturday',  train:'max',      walk:'power',    steps:12000},
+    {day:'Sunday',    train:'recovery', walk:'moderate', steps:7000 },
+  ],
+};
+
+function loadState(){
+  try {
+    const saved = localStorage.getItem('planner_state_v1');
+    if(saved) return JSON.parse(saved);
+  } catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveState(){
+  try { localStorage.setItem('planner_state_v1', JSON.stringify(state)); } catch(e){}
+}
+
+function resetState(){
+  if(!confirm('Reset all settings to default? Your food log will stay.')) return;
+  localStorage.removeItem('planner_state_v1');
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  syncSlidersToState();
+  buildWeekDays();
+  render();
+}
+
+let state = loadState();
+
+// ─── CALCULATIONS ─────────────────────────────────────────────
+function calcBMR(w){ return Math.round(66.5 + 13.75*w + 5*state.height - 6.75*state.age) }
+
+function walkKcal(key, weight, steps){
+  const base = WALK_BASE[key];
+  if(!base) return 0;
+  const wFactor = weight / 67.5;
+  const sFactor = steps / 10000;
+  return Math.round(base * wFactor * sFactor);
+}
+
+function getTDEE(walkKey, trainKey, steps){
+  const bmr = calcBMR(state.weight);
+  const wk  = walkKcal(walkKey, state.weight, steps != null ? steps : 10000);
+  const tk  = TRAIN[trainKey];
+  return Math.round((bmr + wk + tk) * 1.10);
+}
+
+function getTarget(tdee){ return Math.max(1600, tdee + GOALS[state.goal].delta) }
+
+function getMacros(targetKcal){
+  const g = GOALS[state.goal];
+  const protein = Math.round(state.weight * g.prot);
+  const fat = Math.round(targetKcal * g.fat_pct / 9);
+  const pKcal = protein * 4;
+  const fKcal = fat * 9;
+  const cKcal = Math.max(0, targetKcal - pKcal - fKcal);
+  const carbs = Math.round(cKcal / 4);
+  return {protein, fat, carbs, pKcal, fKcal, cKcal};
+}
+
+function fmt(n){ return Math.round(n).toLocaleString() }
+function fmtK(n){ return n>=1000?(n/1000).toFixed(1)+'k':n.toString() }
+
+// ─── RENDER ───────────────────────────────────────────────────
+function setAccent(g){
+  document.documentElement.style.setProperty('--accent', g.color);
+  document.documentElement.style.setProperty('--accent-dim', g.colorDim);
+  document.documentElement.style.setProperty('--accent-glow', g.colorGlow);
+  document.getElementById('ambient').style.background =
+    `radial-gradient(ellipse at 50% 0%,${g.colorGlow} 0%,transparent 70%)`;
+}
+
+function renderProfile(){
+  const bmr = calcBMR(state.weight);
+  document.getElementById('p-weight').textContent = state.weight;
+  document.getElementById('p-height').textContent = state.height;
+  document.getElementById('p-age').textContent    = state.age;
+  document.getElementById('p-bmr').textContent    = fmt(bmr);
+}
+
+function renderGoalCards(){
+  document.querySelectorAll('.gcard').forEach(c=>{
+    const active = c.dataset.goal === state.goal;
+    c.classList.toggle('active', active);
+    const badge = c.querySelector('.gcard-badge');
+    if(active){
+      badge.style.display='block';
+      if(GOALS[c.dataset.goal].recommended){
+        badge.textContent='RECOMMENDED';
+        badge.classList.add('rec-badge');
+      } else {
+        badge.textContent='ACTIVE';
+        badge.classList.remove('rec-badge');
+        badge.style.background=GOALS[c.dataset.goal].color;
+      }
+    } else { badge.style.display='none'; }
+  });
+}
+
+function avgSteps(){ return Math.round(state.week.reduce((a,d)=>a+(d.steps||10000),0)/7); }
+
+function renderDailyTargets(){
+  const avg = avgSteps();
+  const tdTrain = getTDEE('brisk','standard', avg);
+  const tdRest  = getTDEE('moderate','recovery', avg);
+  const tgTrain = getTarget(tdTrain);
+  const tgRest  = getTarget(tdRest);
+  document.getElementById('tdee-train').textContent   = fmt(tdTrain)+' kcal';
+  document.getElementById('tdee-rest').textContent    = fmt(tdRest) +' kcal';
+  document.getElementById('target-train').textContent = fmt(tgTrain);
+  document.getElementById('target-rest').textContent  = fmt(tgRest);
+}
+
+function renderMacros(){
+  const avg = avgSteps();
+  const tdTrain = getTDEE('brisk','standard', avg);
+  const tgTrain = getTarget(tdTrain);
+  const m = getMacros(tgTrain);
+  const total = m.pKcal + m.cKcal + m.fKcal;
+  const pp = Math.round(m.pKcal/total*100);
+  const cp = Math.round(m.cKcal/total*100);
+  const fp = 100-pp-cp;
+
+  document.getElementById('bar-p').style.width=pp+'%';
+  document.getElementById('bar-c').style.width=cp+'%';
+  document.getElementById('bar-f').style.width=fp+'%';
+  document.querySelector('.macro-bar-p').style.background=GOALS[state.goal].color;
+  document.querySelector('.mcard.mp .mcard-g').style.color=GOALS[state.goal].color;
+
+  document.getElementById('macro-p-g').textContent    = m.protein+'g';
+  document.getElementById('macro-p-kcal').textContent = m.pKcal+' kcal';
+  document.getElementById('macro-p-pct').textContent  = pp+'% of total';
+  document.getElementById('macro-c-g').textContent    = m.carbs+'g';
+  document.getElementById('macro-c-kcal').textContent = m.cKcal+' kcal';
+  document.getElementById('macro-c-pct').textContent  = cp+'% of total';
+  document.getElementById('macro-f-g').textContent    = m.fat+'g';
+  document.getElementById('macro-f-kcal').textContent = m.fKcal+' kcal';
+  document.getElementById('macro-f-pct').textContent  = fp+'% of total';
+
+  const chicken = (m.protein/31*100/120).toFixed(1);
+  const rice    = Math.round(m.carbs/45);
+  const eggs    = Math.round(m.protein/6);
+  document.getElementById('food-equiv').innerHTML =
+    `<b>Protein ${m.protein}g</b> ≈ ${chicken} chicken breasts &nbsp;·&nbsp; <b>Carbs ${m.carbs}g</b> ≈ ${rice} bowls of rice &nbsp;·&nbsp; ~${eggs} eggs to hit protein`;
+}
+
+function buildWeekDays(){
+  const c = document.getElementById('week-days');
+  c.innerHTML='';
+  const trainOpts = Object.keys(TRAIN).map(k=>`<option value="${k}">${TRAIN_LABELS[k]}</option>`).join('');
+  const walkOpts  = Object.keys(WALK_BASE).map(k=>`<option value="${k}">${WALK_LABELS[k]}</option>`).join('');
+  state.week.forEach((d,i)=>{
+    const steps = d.steps || 10000;
+    const tdee=getTDEE(d.walk,d.train,steps), tgt=getTarget(tdee);
+    const el=document.createElement('div');
+    el.className='wday';
+    el.innerHTML=`
+      <div class="wday-top">
+        <div class="wday-name">${d.day}</div>
+        <div class="wday-nums">
+          <div class="wday-burn"><span>burn</span> ${fmt(tdee)}</div>
+          <div class="wday-target">${fmt(tgt)} <sup>kcal</sup></div>
+        </div>
+      </div>
+      <div class="wday-sels">
+        <div><div class="sel-label">Training</div>
+          <select data-i="${i}" data-type="train">${trainOpts}</select></div>
+        <div><div class="sel-label">Walk Pace</div>
+          <select data-i="${i}" data-type="walk">${walkOpts}</select></div>
+      </div>
+      <div class="wday-train-desc" id="wday-desc-${i}"></div>
+      <div class="wday-steps-row">
+        <div class="sel-label">👟 Steps today</div>
+        <div class="wday-steps-wrap">
+          <input type="range" class="wday-steps-slider" data-i="${i}"
+            min="0" max="25000" step="500" value="${steps}"
+            style="flex:1;height:4px;accent-color:var(--accent)">
+          <div class="wday-steps-val" id="wday-steps-val-${i}">${fmt(steps)}</div>
+        </div>
+      </div>`;
+
+    function updateTrainDesc(trainKey, idx){
+      const info = TRAIN_DESC[trainKey];
+      const el   = document.getElementById(`wday-desc-${idx}`);
+      if(!info || !el) return;
+      el.innerHTML = `<div style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;background:var(--s2);border-radius:8px;padding:10px 12px;border-left:3px solid ${info.color}">
+        <div style="font-size:16px;flex-shrink:0">${info.ico}</div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:${info.color};margin-bottom:3px">${info.short}</div>
+          <div style="font-size:11px;color:var(--muted2);line-height:1.6">${info.desc}</div>
+        </div>
+      </div>`;
+    }
+
+    el.querySelectorAll('select').forEach(sel=>{
+      sel.value=d[sel.dataset.type];
+      sel.addEventListener('change',e=>{
+        const idx = parseInt(e.target.dataset.i);
+        state.week[idx][e.target.dataset.type]=e.target.value;
+        if(e.target.dataset.type==='train') updateTrainDesc(e.target.value, idx);
+        saveState(); renderWeekNumbers(); renderTracker();
+      });
+    });
+    // show description on load
+    updateTrainDesc(d.train, i);
+    el.querySelector('.wday-steps-slider').addEventListener('input', e=>{
+      const idx = parseInt(e.target.dataset.i);
+      state.week[idx].steps = parseInt(e.target.value);
+      document.getElementById(`wday-steps-val-${idx}`).textContent = fmt(state.week[idx].steps);
+      saveState(); renderWeekNumbers(); renderTracker();
+    });
+    c.appendChild(el);
+  });
+}
+
+function renderWeekNumbers(){
+  const wdays=document.querySelectorAll('.wday');
+  let burn=0,eat=0;
+  state.week.forEach((d,i)=>{
+    const steps = d.steps != null ? d.steps : 10000;
+    const tdee=getTDEE(d.walk,d.train,steps), tgt=getTarget(tdee);
+    burn+=tdee; eat+=tgt;
+    if(wdays[i]){
+      wdays[i].querySelector('.wday-burn').innerHTML=`<span>burn</span> ${fmt(tdee)}`;
+      wdays[i].querySelector('.wday-target').innerHTML=`${fmt(tgt)} <sup>kcal</sup>`;
+    }
+  });
+  document.getElementById('wk-burn').textContent    =fmtK(burn);
+  document.getElementById('wk-eat').textContent     =fmtK(eat);
+  document.getElementById('wk-avg-burn').textContent=fmt(Math.round(burn/7));
+  document.getElementById('wk-avg-eat').textContent =fmt(Math.round(eat/7));
+  // keep food tracker target always in sync with today's planner day
+  if(document.getElementById('tr-today-label')) renderTracker();
+}
+
+function renderGuide(){
+  const g=state.goal;
+  document.getElementById('guide-goal-label').textContent=GOALS[g].label;
+  const c=document.getElementById('guide-cards');
+  c.innerHTML='';
+  GUIDE[g].forEach(card=>{
+    const el=document.createElement('div');
+    el.className='gdc'+(card.highlight?' highlight':'');
+    el.innerHTML=`<div class="gdc-ico">${card.ico}</div><div class="gdc-title">${card.title}</div><div class="gdc-body">${card.body}</div>`;
+    c.appendChild(el);
+  });
+  document.getElementById('big-notice').innerHTML=NOTICES[g];
+}
+
+function render(){
+  const g=GOALS[state.goal];
+  setAccent(g);
+  renderProfile();
+  renderGoalCards();
+  renderDailyTargets();
+  renderMacros();
+  renderWeekNumbers();
+  renderGuide();
+  renderTracker();
+}
+
+// ─── SLIDERS ─────────────────────────────────────────────────
+function syncSlidersToState(){
+  document.getElementById('weight-slider').value = state.weight;
+  document.getElementById('height-slider').value = state.height;
+  document.getElementById('age-slider').value    = state.age;
+  document.getElementById('weight-display').textContent = state.weight+' kg';
+  document.getElementById('height-display').textContent = state.height+' cm';
+  document.getElementById('age-display').textContent    = state.age+' yo';
+}
+
+const weightSlider = document.getElementById('weight-slider');
+const heightSlider = document.getElementById('height-slider');
+const ageSlider    = document.getElementById('age-slider');
+
+weightSlider.addEventListener('input', e=>{
+  state.weight = parseFloat(e.target.value);
+  document.getElementById('weight-display').textContent = state.weight+' kg';
+  saveState(); render();
+});
+
+heightSlider.addEventListener('input', e=>{
+  state.height = parseInt(e.target.value);
+  document.getElementById('height-display').textContent = state.height+' cm';
+  saveState(); render();
+});
+
+ageSlider.addEventListener('input', e=>{
+  state.age = parseInt(e.target.value);
+  document.getElementById('age-display').textContent = state.age+' yo';
+  saveState(); render();
+});
+
+// ─── GOAL CARDS ───────────────────────────────────────────────
+document.querySelectorAll('.gcard').forEach(c=>{
+  c.addEventListener('click',()=>{ state.goal=c.dataset.goal; saveState(); render(); });
+});
+
+// ─── FOOD TRACKER ────────────────────────────────────────────
+const QUICK_FOODS = [
+  // PROTEIN
+  {cat:'protein', name:'Egg',           emoji:'🥚', defaultG:60,  p100:13, c100:1,  f100:10, k100:143, countable:true,  unit:'egg',     perUnit:60  },
+  {cat:'protein', name:'Chicken',       emoji:'🍗', defaultG:120, p100:31, c100:0,  f100:3,  k100:165, countable:false },
+  {cat:'protein', name:'Tuna (canned)', emoji:'🐟', defaultG:85,  p100:25, c100:0,  f100:1,  k100:116, countable:true,  unit:'can',     perUnit:85  },
+  {cat:'protein', name:'Sardines',      emoji:'🐠', defaultG:90,  p100:25, c100:0,  f100:11, k100:208, countable:true,  unit:'can',     perUnit:90  },
+  {cat:'protein', name:'Steak (Beef)',  emoji:'🥩', defaultG:150, p100:26, c100:0,  f100:15, k100:250, countable:false },
+  {cat:'protein', name:'Ground Beef',   emoji:'🥩', defaultG:100, p100:26, c100:0,  f100:20, k100:290, countable:false },
+  {cat:'protein', name:'Salmon',        emoji:'🐟', defaultG:100, p100:20, c100:0,  f100:13, k100:208, countable:false },
+  {cat:'protein', name:'Turkey',        emoji:'🦃', defaultG:100, p100:29, c100:0,  f100:2,  k100:135, countable:false },
+  {cat:'protein', name:'Shrimp',        emoji:'🦐', defaultG:100, p100:20, c100:1,  f100:1,  k100:99,  countable:false },
+  {cat:'protein', name:'Milk',          emoji:'🥛', defaultG:250, p100:3,  c100:5,  f100:2,  k100:49,  countable:false },
+  {cat:'protein', name:'Yogurt',        emoji:'🥣', defaultG:150, p100:6,  c100:7,  f100:1,  k100:59,  countable:false },
+  {cat:'protein', name:'Cottage Cheese',emoji:'🧀', defaultG:100, p100:11, c100:3,  f100:4,  k100:98,  countable:false },
+  {cat:'protein', name:'Lentils',       emoji:'🫘', defaultG:200, p100:9,  c100:20, f100:0,  k100:116, countable:false },
+  {cat:'protein', name:'Chickpeas',     emoji:'🫛', defaultG:150, p100:9,  c100:27, f100:3,  k100:164, countable:false },
+  // CARBS
+  {cat:'carbs', name:'Rice (cooked)',  emoji:'🍚', defaultG:200, p100:2,  c100:28, f100:0,  k100:130, countable:false },
+  {cat:'carbs', name:'Oats',          emoji:'🌾', defaultG:80,  p100:13, c100:66, f100:7,  k100:379, countable:false },
+  {cat:'carbs', name:'Bread',         emoji:'🍞', defaultG:30,  p100:9,  c100:50, f100:4,  k100:265, countable:true,  unit:'slice',   perUnit:30  },
+  {cat:'carbs', name:'Pasta (cooked)',emoji:'🍝', defaultG:200, p100:5,  c100:25, f100:1,  k100:131, countable:false },
+  {cat:'carbs', name:'Potato',        emoji:'🥔', defaultG:150, p100:2,  c100:17, f100:0,  k100:77,  countable:true,  unit:'potato',  perUnit:150 },
+  {cat:'carbs', name:'Sweet Potato',  emoji:'🍠', defaultG:130, p100:2,  c100:20, f100:0,  k100:86,  countable:true,  unit:'potato',  perUnit:130 },
+  {cat:'carbs', name:'Tortilla',      emoji:'🫓', defaultG:40,  p100:8,  c100:48, f100:8,  k100:300, countable:true,  unit:'tortilla',perUnit:40  },
+  // FATS
+  {cat:'fats', name:'Avocado',       emoji:'🥑', defaultG:100, p100:2,  c100:9,  f100:15, k100:160, countable:false },
+  {cat:'fats', name:'Olive Oil',     emoji:'🫙', defaultG:15,  p100:0,  c100:0,  f100:100,k100:884, countable:false },
+  {cat:'fats', name:'Almonds',       emoji:'🌰', defaultG:30,  p100:21, c100:22, f100:49, k100:579, countable:false },
+  {cat:'fats', name:'Walnuts',       emoji:'🥜', defaultG:30,  p100:15, c100:14, f100:65, k100:654, countable:false },
+  {cat:'fats', name:'Peanut Butter', emoji:'🥜', defaultG:30,  p100:25, c100:20, f100:50, k100:588, countable:false },
+  {cat:'fats', name:'Cheese',        emoji:'🧀', defaultG:30,  p100:25, c100:1,  f100:33, k100:402, countable:false },
+  // FRUITS
+  {cat:'fruits', name:'Banana',      emoji:'🍌', defaultG:120, p100:1,  c100:23, f100:0,  k100:89,  countable:true,  unit:'banana',  perUnit:120 },
+  {cat:'fruits', name:'Apple',       emoji:'🍎', defaultG:150, p100:0,  c100:14, f100:0,  k100:52,  countable:true,  unit:'apple',   perUnit:150 },
+  {cat:'fruits', name:'Orange',      emoji:'🍊', defaultG:130, p100:1,  c100:12, f100:0,  k100:47,  countable:true,  unit:'orange',  perUnit:130 },
+  {cat:'fruits', name:'Mango',       emoji:'🥭', defaultG:200, p100:1,  c100:15, f100:0,  k100:60,  countable:true,  unit:'mango',   perUnit:200 },
+  {cat:'fruits', name:'Watermelon',  emoji:'🍉', defaultG:300, p100:1,  c100:8,  f100:0,  k100:30,  countable:false },
+  {cat:'fruits', name:'Grapes',      emoji:'🍇', defaultG:100, p100:1,  c100:18, f100:0,  k100:69,  countable:false },
+  {cat:'fruits', name:'Strawberry',  emoji:'🍓', defaultG:100, p100:1,  c100:8,  f100:0,  k100:32,  countable:false },
+  {cat:'fruits', name:'Pineapple',   emoji:'🍍', defaultG:150, p100:1,  c100:13, f100:0,  k100:50,  countable:false },
+  {cat:'fruits', name:'Peach',       emoji:'🍑', defaultG:130, p100:1,  c100:10, f100:0,  k100:39,  countable:true,  unit:'peach',   perUnit:130 },
+  {cat:'fruits', name:'Pear',        emoji:'🍐', defaultG:160, p100:0,  c100:15, f100:0,  k100:57,  countable:true,  unit:'pear',    perUnit:160 },
+  {cat:'fruits', name:'Dates',       emoji:'🌴', defaultG:30,  p100:2,  c100:75, f100:0,  k100:282, countable:false },
+  {cat:'fruits', name:'Blueberries', emoji:'🫐', defaultG:100, p100:1,  c100:14, f100:1,  k100:57,  countable:false },
+  {cat:'fruits', name:'Kiwi',        emoji:'🥝', defaultG:70,  p100:1,  c100:15, f100:1,  k100:61,  countable:true,  unit:'kiwi',    perUnit:70  },
+  {cat:'fruits', name:'Pomegranate', emoji:'🍈', defaultG:100, p100:2,  c100:19, f100:1,  k100:83,  countable:false },
+  {cat:'fruits', name:'Lemon',       emoji:'🍋', defaultG:60,  p100:1,  c100:9,  f100:0,  k100:29,  countable:true,  unit:'lemon',   perUnit:60  },
+  {cat:'fruits', name:'Fig',         emoji:'🍑', defaultG:50,  p100:1,  c100:19, f100:0,  k100:74,  countable:true,  unit:'fig',     perUnit:50  },
+  // VEGETABLES
+  {cat:'vegs', name:'Tomato',      emoji:'🍅', defaultG:120, p100:1,  c100:4,  f100:0,  k100:18,  countable:true,  unit:'tomato',  perUnit:120 },
+  {cat:'vegs', name:'Cucumber',    emoji:'🥒', defaultG:100, p100:1,  c100:4,  f100:0,  k100:16,  countable:false },
+  {cat:'vegs', name:'Broccoli',    emoji:'🥦', defaultG:150, p100:3,  c100:7,  f100:0,  k100:34,  countable:false },
+  {cat:'vegs', name:'Spinach',     emoji:'🥬', defaultG:100, p100:3,  c100:4,  f100:0,  k100:23,  countable:false },
+  {cat:'vegs', name:'Carrot',      emoji:'🥕', defaultG:80,  p100:1,  c100:10, f100:0,  k100:41,  countable:true,  unit:'carrot',  perUnit:80  },
+  {cat:'vegs', name:'Onion',       emoji:'🧅', defaultG:100, p100:1,  c100:9,  f100:0,  k100:40,  countable:true,  unit:'onion',   perUnit:100 },
+  {cat:'vegs', name:'Garlic',      emoji:'🧄', defaultG:5,   p100:6,  c100:33, f100:0,  k100:149, countable:true,  unit:'clove',   perUnit:5   },
+  {cat:'vegs', name:'Bell Pepper', emoji:'🫑', defaultG:120, p100:1,  c100:6,  f100:0,  k100:31,  countable:true,  unit:'pepper',  perUnit:120 },
+  {cat:'vegs', name:'Lettuce',     emoji:'🥗', defaultG:100, p100:1,  c100:3,  f100:0,  k100:15,  countable:false },
+  {cat:'vegs', name:'Zucchini',    emoji:'🥒', defaultG:200, p100:2,  c100:3,  f100:0,  k100:17,  countable:false },
+  {cat:'vegs', name:'Eggplant',    emoji:'🍆', defaultG:150, p100:1,  c100:6,  f100:0,  k100:25,  countable:false },
+  {cat:'vegs', name:'Peas',        emoji:'🫛', defaultG:100, p100:5,  c100:14, f100:0,  k100:81,  countable:false },
+  {cat:'vegs', name:'Corn',        emoji:'🌽', defaultG:100, p100:3,  c100:19, f100:1,  k100:86,  countable:true,  unit:'cob',     perUnit:100 },
+  {cat:'vegs', name:'Cauliflower', emoji:'🥦', defaultG:150, p100:2,  c100:5,  f100:0,  k100:25,  countable:false },
+  {cat:'vegs', name:'Cabbage',     emoji:'🥬', defaultG:100, p100:1,  c100:6,  f100:0,  k100:25,  countable:false },
+  {cat:'vegs', name:'Green Beans', emoji:'🫘', defaultG:100, p100:2,  c100:7,  f100:0,  k100:31,  countable:false },
+  {cat:'vegs', name:'Mushroom',    emoji:'🍄', defaultG:100, p100:3,  c100:3,  f100:0,  k100:22,  countable:false },
+];
+
+function scaleFood(food, grams){
+  const r = grams/100;
+  return {
+    kcal: Math.round(food.k100 * r),
+    p:    Math.round(food.p100 * r),
+    c:    Math.round(food.c100 * r),
+    f:    Math.round(food.f100 * r),
+  };
+}
+
+let foodLog = [];
+let foodId  = 0;
+
+try {
+  const saved = localStorage.getItem('foodLog_v1');
+  if(saved){ const d=JSON.parse(saved); foodLog=d.log||[]; foodId=d.id||0; }
+} catch(e){}
+
+function saveLog(){
+  try{ localStorage.setItem('foodLog_v1', JSON.stringify({log:foodLog,id:foodId})); }catch(e){}
+}
+
+const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function getTodayDay(){
+  // returns state.week entry for today
+  const jsDay = new Date().getDay(); // 0=Sun
+  const dayName = DAY_NAMES[jsDay];
+  return state.week.find(d=>d.day===dayName) || state.week[0];
+}
+
+function getTodayTDEE(){
+  const d = getTodayDay();
+  return getTDEE(d.walk, d.train, d.steps||10000);
+}
+
+function getTodayTarget(){
+  return getTarget(getTodayTDEE());
+}
+
+function getTodayDateStr(){
+  return new Date().toISOString().slice(0,10); // YYYY-MM-DD
+}
+
+function renderTracker(){
+  const d      = getTodayDay();
+  const tdee   = getTodayTDEE();
+  const target = getTarget(tdee);
+  const m      = getMacros(target);
+
+  // today info row
+  document.getElementById('tr-today-label').textContent = d.day;
+  document.getElementById('tr-today-burn').textContent  = fmt(tdee)+' kcal';
+  document.getElementById('tr-today-train').textContent = TRAIN_LABELS[d.train]||d.train;
+  document.getElementById('tr-today-steps').textContent = fmt(d.steps||10000);
+  const totalKcal = foodLog.reduce((a,f)=>a+f.kcal,0);
+  const totalP    = foodLog.reduce((a,f)=>a+f.p,0);
+  const totalC    = foodLog.reduce((a,f)=>a+f.c,0);
+  const totalF    = foodLog.reduce((a,f)=>a+f.f,0);
+  const remaining = target - totalKcal;
+  const pct       = Math.min(100, Math.round(totalKcal/target*100));
+
+  document.getElementById('tr-eaten').textContent     = fmt(totalKcal);
+  document.getElementById('tr-target').textContent    = fmt(target);
+  document.getElementById('tr-remaining').textContent = Math.abs(remaining).toLocaleString();
+  document.getElementById('tr-remaining-label').textContent = remaining>=0?'kcal left':'kcal over';
+  document.getElementById('tr-remaining').className   = 'tvs-val remaining '+(remaining>=0?'ok':'over');
+
+  const fill = document.getElementById('tr-progress');
+  fill.style.width      = pct+'%';
+  fill.style.background = pct>=100?'#ef4444':pct>=85?'#f59e0b':'var(--accent)';
+
+  document.getElementById('tr-p').textContent        = totalP+'g';
+  document.getElementById('tr-c').textContent        = totalC+'g';
+  document.getElementById('tr-f').textContent        = totalF+'g';
+  document.getElementById('tr-p-target').textContent = '/ '+m.protein+'g';
+  document.getElementById('tr-c-target').textContent = '/ '+m.carbs+'g';
+  document.getElementById('tr-f-target').textContent = '/ '+m.fat+'g';
+  document.getElementById('tr-p-fill').style.width   = Math.min(100,Math.round(totalP/m.protein*100))+'%';
+  document.getElementById('tr-c-fill').style.width   = Math.min(100,Math.round(totalC/m.carbs*100))+'%';
+  document.getElementById('tr-f-fill').style.width   = Math.min(100,Math.round(totalF/m.fat*100))+'%';
+  document.getElementById('tr-p-fill').style.background = GOALS[state.goal].color;
+  document.getElementById('tr-p').style.color            = GOALS[state.goal].color;
+
+  renderFoodList();
+}
+
+function renderFoodList(){
+  const container = document.getElementById('food-log');
+  if(!foodLog.length){
+    container.innerHTML='<div class="food-log-empty">No food logged yet — add your first meal above 🍽️</div>';
+    return;
+  }
+  container.innerHTML='';
+  [...foodLog].reverse().forEach(f=>{
+    const el=document.createElement('div');
+    el.className='food-item';
+    const macroStr=[f.p?`P:${f.p}g`:'',f.c?`C:${f.c}g`:'',f.f?`F:${f.f}g`:''].filter(Boolean).join(' · ');
+    const gramsStr = f.grams ? ` · ${f.grams}g` : '';
+    el.innerHTML=`
+      <div class="food-item-left">
+        <div class="food-item-name">${f.name}${gramsStr}</div>
+        ${macroStr?`<div class="food-item-macros">${macroStr}</div>`:''}
+      </div>
+      <div class="food-item-kcal">${f.kcal}</div>
+      <button class="food-item-del" data-id="${f.id}">×</button>`;
+    el.querySelector('.food-item-del').addEventListener('click',e=>{
+      foodLog=foodLog.filter(x=>x.id!==parseInt(e.target.dataset.id));
+      saveLog(); renderTracker();
+    });
+    container.appendChild(el);
+  });
+}
+
+// ── QUICK FOOD MODAL ─────────────────────────────────────────
+let activeQuickFood = null;
+let qmMode = 'grams'; // 'grams' or 'count'
+
+function setQMMode(mode){
+  qmMode = mode;
+  const accent = GOALS[state.goal].color;
+  const gramsBtn = document.getElementById('qm-mode-grams');
+  const countBtn = document.getElementById('qm-mode-count');
+
+  if(mode === 'grams'){
+    gramsBtn.style.border = `1.5px solid ${accent}`;
+    gramsBtn.style.background = GOALS[state.goal].colorDim;
+    gramsBtn.style.color = accent;
+    countBtn.style.border = '1.5px solid var(--border2)';
+    countBtn.style.background = 'var(--s2)';
+    countBtn.style.color = 'var(--muted2)';
+
+    document.getElementById('qm-input-label').textContent = 'Grams';
+    document.getElementById('qm-grams').placeholder = 'Enter grams';
+    document.getElementById('qm-grams').value = activeQuickFood ? activeQuickFood.defaultG : '';
+  } else {
+    countBtn.style.border = `1.5px solid ${accent}`;
+    countBtn.style.background = GOALS[state.goal].colorDim;
+    countBtn.style.color = accent;
+    gramsBtn.style.border = '1.5px solid var(--border2)';
+    gramsBtn.style.background = 'var(--s2)';
+    gramsBtn.style.color = 'var(--muted2)';
+
+    const unit = activeQuickFood && activeQuickFood.countable ? activeQuickFood.unit+'s' : 'pieces';
+    document.getElementById('qm-input-label').textContent = `Number of ${unit}`;
+    document.getElementById('qm-grams').placeholder = `How many ${unit}?`;
+    document.getElementById('qm-grams').value = 1;
+  }
+  updateQuickPreview();
+}
+
+function openQuickModal(food){
+  activeQuickFood = food;
+  qmMode = food.countable ? 'count' : 'grams';
+
+  document.getElementById('qm-title').textContent = food.emoji+' '+food.name;
+
+  // show count button label based on food
+  const unit = food.countable ? food.unit+'s' : 'pieces';
+  document.getElementById('qm-mode-count').textContent = `🔢 Count (${unit})`;
+
+  setQMMode(qmMode);
+
+  document.getElementById('quick-modal').style.display='block';
+  document.getElementById('quick-modal-backdrop').style.display='block';
+  document.getElementById('qm-grams').focus();
+  document.getElementById('qm-grams').select();
+}
+
+function closeQuickModal(){
+  document.getElementById('quick-modal').style.display='none';
+  document.getElementById('quick-modal-backdrop').style.display='none';
+  activeQuickFood=null;
+}
+
+function toggleQMCook(){
+  const panel = document.getElementById('qm-cook-panel');
+  const arrow = document.getElementById('qm-cook-arrow');
+  const open = panel.style.display === 'block';
+  panel.style.display = open ? 'none' : 'block';
+  arrow.textContent = open ? '▼' : '▲';
+  if(!open){
+    document.getElementById('qm-raw').addEventListener('input', updateQuickPreview);
+    document.getElementById('qm-cooked').addEventListener('input', updateQuickPreview);
+  }
+}
+
+function getCookRatio(rawId, cookedId, noteId){
+  const raw    = parseFloat(document.getElementById(rawId).value)||0;
+  const cooked = parseFloat(document.getElementById(cookedId).value)||0;
+  const noteEl = document.getElementById(noteId);
+  if(raw>0 && cooked>0){
+    const ratio = cooked/raw;
+    const pct   = Math.round((1-ratio)*100);
+    if(noteEl) noteEl.style.display='block';
+    if(noteEl) noteEl.textContent = `Cook ratio: ${raw}g raw → ${cooked}g cooked (${pct>0?'-':''}${Math.abs(pct)}% weight ${pct>0?'lost':'gained'})`;
+    return ratio;
+  }
+  if(noteEl) noteEl.style.display='none';
+  return null;
+}
+
+function updateQuickPreview(){
+  if(!activeQuickFood) return;
+  const val = parseFloat(document.getElementById('qm-grams').value)||0;
+  let grams;
+  if(qmMode === 'count'){
+    const perUnit = activeQuickFood.countable ? activeQuickFood.perUnit : activeQuickFood.defaultG;
+    grams = val * perUnit;
+  } else {
+    grams = val;
+  }
+  // apply cook ratio if set
+  const cookRatio = getCookRatio('qm-raw','qm-cooked','qm-cook-ratio');
+  const rawGrams = cookRatio ? grams / cookRatio : grams;
+  const s = scaleFood(activeQuickFood, rawGrams);
+  document.getElementById('qm-kcal').textContent = s.kcal+' kcal';
+  document.getElementById('qm-p').textContent    = s.p+'g protein';
+  document.getElementById('qm-c').textContent    = s.c+'g carbs';
+  document.getElementById('qm-f').textContent    = s.f+'g fat';
+}
+
+function confirmQuickFood(){
+  if(!activeQuickFood) return;
+  const val = parseFloat(document.getElementById('qm-grams').value)||0;
+  if(!val) return;
+  let grams, label;
+  if(qmMode === 'count'){
+    const perUnit = activeQuickFood.countable ? activeQuickFood.perUnit : activeQuickFood.defaultG;
+    grams = val * perUnit;
+    const unit = activeQuickFood.countable ? activeQuickFood.unit : 'piece';
+    label = `${activeQuickFood.name} ×${val} ${unit}${val>1?'s':''}`;
+  } else {
+    grams = val;
+    label = `${activeQuickFood.name} (${val}g cooked)`;
+  }
+  const cookRatio = getCookRatio('qm-raw','qm-cooked','qm-cook-ratio');
+  const rawGrams = cookRatio ? grams / cookRatio : grams;
+  const s = scaleFood(activeQuickFood, rawGrams);
+  foodLog.push({id:++foodId, name:label, grams, ...s});
+  saveLog(); renderTracker();
+  closeQuickModal();
+}
+
+// ── ADD TABS ──────────────────────────────────────────────────
+document.querySelectorAll('.add-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.add-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.add-panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.panel).classList.add('active');
+  });
+});
+
+// ── PRODUCT LABEL ─────────────────────────────────────────────
+function updateProductPreview(){
+  const kcalPer = parseFloat(document.getElementById('pl-kcal').value)||0;
+  const pPer    = parseFloat(document.getElementById('pl-p').value)||0;
+  const cPer    = parseFloat(document.getElementById('pl-c').value)||0;
+  const fPer    = parseFloat(document.getElementById('pl-f').value)||0;
+  const grams   = parseFloat(document.getElementById('pl-grams').value)||0;
+  const prev    = document.getElementById('pl-preview');
+  const cookRatio = getCookRatio('pl-raw','pl-cooked','pl-cook-note');
+
+  if(kcalPer>0 && grams>0){
+    const rawG = cookRatio ? grams / cookRatio : grams;
+    const r = rawG/100;
+    document.getElementById('pl-prev-kcal').textContent   = Math.round(kcalPer*r)+' kcal';
+    document.getElementById('pl-prev-macros').textContent = `P:${Math.round(pPer*r)}g C:${Math.round(cPer*r)}g F:${Math.round(fPer*r)}g`;
+    prev.style.display='block';
+  } else {
+    prev.style.display='none';
+  }
+}
+
+// ── SAVED PRODUCTS ────────────────────────────────────────────
+let savedProducts = [];
+try {
+  const sp = localStorage.getItem('saved_products_v1');
+  if(sp) savedProducts = JSON.parse(sp);
+} catch(e){}
+
+function saveSavedProducts(){
+  try { localStorage.setItem('saved_products_v1', JSON.stringify(savedProducts)); } catch(e){}
+}
+
+function getPlFields(){
+  return {
+    name:  document.getElementById('pl-name').value.trim() || 'Product',
+    kcal:  parseFloat(document.getElementById('pl-kcal').value)||0,
+    p:     parseFloat(document.getElementById('pl-p').value)||0,
+    c:     parseFloat(document.getElementById('pl-c').value)||0,
+    f:     parseFloat(document.getElementById('pl-f').value)||0,
+  };
+}
+
+function loadProductIntoForm(prod){
+  document.getElementById('pl-name').value = prod.name;
+  document.getElementById('pl-kcal').value = prod.kcal;
+  document.getElementById('pl-p').value    = prod.p;
+  document.getElementById('pl-c').value    = prod.c;
+  document.getElementById('pl-f').value    = prod.f;
+  document.getElementById('pl-grams').value = '';
+  document.getElementById('pl-preview').style.display = 'none';
+  document.getElementById('pl-grams').focus();
+}
+
+function renderSavedProducts(){
+  const wrap = document.getElementById('pl-saved-wrap');
+  const list = document.getElementById('pl-saved-list');
+  if(savedProducts.length === 0){ wrap.style.display='none'; return; }
+  wrap.style.display = 'block';
+  list.innerHTML = '';
+  savedProducts.forEach((p, i)=>{
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--s2);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;cursor:pointer;transition:border-color 0.2s';
+    row.innerHTML = `
+      <div style="flex:1;min-width:0" onclick="">
+        <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+        <div style="font-size:11px;color:var(--muted2);font-family:'DM Mono',monospace;margin-top:2px">${p.kcal} kcal · P:${p.p}g C:${p.c}g F:${p.f}g <span style="color:var(--muted)">/100g</span></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button data-i="${i}" class="pl-load-btn" style="background:var(--accent-dim);border:1px solid var(--accent);border-radius:7px;padding:5px 10px;font-size:11px;font-weight:700;color:var(--accent);cursor:pointer;font-family:'Syne',sans-serif;transition:background 0.2s;white-space:nowrap">Load</button>
+        <button data-i="${i}" class="pl-del-btn"  style="background:none;border:1px solid var(--border2);border-radius:7px;padding:5px 8px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1;transition:color 0.2s">×</button>
+      </div>`;
+    row.querySelector('.pl-load-btn').addEventListener('click', e=>{ loadProductIntoForm(savedProducts[parseInt(e.target.dataset.i)]); });
+    row.querySelector('.pl-del-btn').addEventListener('click', e=>{
+      savedProducts.splice(parseInt(e.target.dataset.i),1);
+      saveSavedProducts(); renderSavedProducts();
+    });
+    list.appendChild(row);
+  });
+}
+
+document.getElementById('pl-save-btn').addEventListener('click',()=>{
+  const f = getPlFields();
+  if(!f.kcal){ alert('Fill in at least the kcal / 100g field first.'); return; }
+  const exists = savedProducts.some(p=>p.name.toLowerCase()===f.name.toLowerCase());
+  if(exists){ alert(`"${f.name}" is already saved.`); return; }
+  savedProducts.push(f);
+  saveSavedProducts(); renderSavedProducts();
+  // flash save button
+  const btn = document.getElementById('pl-save-btn');
+  btn.textContent = '✅ Saved!';
+  btn.style.color = '#10b981';
+  btn.style.borderColor = '#10b981';
+  setTimeout(()=>{ btn.textContent='💾 Save Product'; btn.style.color=''; btn.style.borderColor=''; }, 1500);
+});
+
+// ── PRODUCT ADD TO LOG ────────────────────────────────────────
+['pl-kcal','pl-p','pl-c','pl-f','pl-grams','pl-raw','pl-cooked'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateProductPreview);
+});
+
+document.getElementById('pl-add-btn').addEventListener('click',()=>{
+  const name    = document.getElementById('pl-name').value.trim() || 'Product';
+  const kcalPer = parseFloat(document.getElementById('pl-kcal').value)||0;
+  const pPer    = parseFloat(document.getElementById('pl-p').value)||0;
+  const cPer    = parseFloat(document.getElementById('pl-c').value)||0;
+  const fPer    = parseFloat(document.getElementById('pl-f').value)||0;
+  const grams   = parseFloat(document.getElementById('pl-grams').value)||0;
+  if(!kcalPer||!grams) return;
+
+  const cookRatio = getCookRatio('pl-raw','pl-cooked','pl-cook-note');
+  const rawG = cookRatio ? grams / cookRatio : grams;
+  const r = rawG/100;
+  foodLog.push({
+    id:++foodId,
+    name:`${name} (${grams}g${cookRatio?' cooked':''})`,
+    kcal:Math.round(kcalPer*r),
+    p:Math.round(pPer*r),
+    c:Math.round(cPer*r),
+    f:Math.round(fPer*r),
+  });
+  saveLog(); renderTracker();
+  ['pl-name','pl-kcal','pl-p','pl-c','pl-f','pl-grams','pl-raw','pl-cooked'].forEach(id=>{ document.getElementById(id).value=''; });
+  document.getElementById('pl-preview').style.display='none';
+  document.getElementById('pl-cook-note').style.display='none';
+});
+document.getElementById('qm-grams').addEventListener('input', updateQuickPreview);
+document.getElementById('qm-grams').addEventListener('keydown', e=>{ if(e.key==='Enter') confirmQuickFood(); if(e.key==='Escape') closeQuickModal(); });
+document.getElementById('qm-confirm').addEventListener('click', confirmQuickFood);
+document.getElementById('qm-cancel').addEventListener('click', closeQuickModal);
+document.getElementById('quick-modal-backdrop').addEventListener('click', closeQuickModal);
+
+function buildQuickFoods(){
+  const CATS = [
+    {key:'protein', label:'🍗 Protein'},
+    {key:'carbs',   label:'🍚 Carbs'},
+    {key:'fats',    label:'🥑 Fats'},
+    {key:'fruits',  label:'🍎 Fruits'},
+    {key:'vegs',    label:'🥦 Veggies'},
+  ];
+
+  const tabsEl   = document.getElementById('qfood-tabs');
+  const panelsEl = document.getElementById('qfood-panels');
+  tabsEl.innerHTML=''; panelsEl.innerHTML='';
+
+  CATS.forEach((cat, i) => {
+    // tab
+    const tab = document.createElement('div');
+    tab.className = 'qtab'+(i===0?' active':'');
+    tab.textContent = cat.label;
+    tab.dataset.cat = cat.key;
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.qtab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.qfood-panel').forEach(p=>p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('qp-'+cat.key).classList.add('active');
+    });
+    tabsEl.appendChild(tab);
+
+    // panel
+    const panel = document.createElement('div');
+    panel.className = 'qfood-panel'+(i===0?' active':'');
+    panel.id = 'qp-'+cat.key;
+
+    QUICK_FOODS.filter(f=>f.cat===cat.key).forEach(f=>{
+      const btn = document.createElement('div');
+      btn.className = 'qfood';
+      const preview = f.countable
+        ? `${f.emoji} ${f.name} · ${Math.round(f.k100*f.perUnit/100)} kcal/${f.unit}`
+        : `${f.emoji} ${f.name} · ${f.k100} kcal/100g`;
+      btn.textContent = preview;
+      btn.addEventListener('click', ()=> openQuickModal(f));
+      panel.appendChild(btn);
+    });
+
+    panelsEl.appendChild(panel);
+  });
+}
+
+// ── MANUAL ENTRY ─────────────────────────────────────────────
+function updateManualPreview(){
+  const grams   = parseFloat(document.getElementById('fi-grams').value)||0;
+  const kcalPer = parseFloat(document.getElementById('fi-kcal').value)||0;
+  const pPer    = parseFloat(document.getElementById('fi-p').value)||0;
+  const cPer    = parseFloat(document.getElementById('fi-c').value)||0;
+  const fPer    = parseFloat(document.getElementById('fi-f').value)||0;
+  const hint    = document.getElementById('fi-hint');
+  const preview = document.getElementById('fi-live-preview');
+  const cookRatio = getCookRatio('fi-raw','fi-cooked','fi-cook-note');
+
+  if(kcalPer > 0){
+    let kcal,p,c,f;
+    if(grams > 0){
+      const rawG = cookRatio ? grams / cookRatio : grams;
+      const r    = rawG / 100;
+      kcal = Math.round(kcalPer*r); p = Math.round(pPer*r); c = Math.round(cPer*r); f = Math.round(fPer*r);
+      hint.textContent = `= ${kcal} kcal for ${grams}g`; hint.style.display='block';
+    } else {
+      kcal = Math.round(kcalPer); p = Math.round(pPer); c = Math.round(cPer); f = Math.round(fPer);
+      hint.style.display='none';
+    }
+    document.getElementById('fi-prev-kcal').textContent = kcal;
+    document.getElementById('fi-prev-p').textContent    = p+'g';
+    document.getElementById('fi-prev-c').textContent    = c+'g';
+    document.getElementById('fi-prev-f').textContent    = f+'g';
+    preview.style.display = 'block';
+  } else {
+    hint.style.display='none'; preview.style.display='none';
+  }
+}
+
+function addFoodEntry(){
+  const name  = document.getElementById('fi-name').value.trim();
+  const kcalV = parseFloat(document.getElementById('fi-kcal').value)||0;
+  const grams = parseFloat(document.getElementById('fi-grams').value)||0;
+  if(!name||!kcalV) return;
+
+  const cookRatio = getCookRatio('fi-raw','fi-cooked','fi-cook-note');
+  let kcal,p,c,f,logName;
+
+  if(grams>0){
+    const rawG = cookRatio ? grams / cookRatio : grams;
+    kcal = Math.round(kcalV * rawG/100);
+    p    = Math.round((parseFloat(document.getElementById('fi-p').value)||0) * rawG/100);
+    c    = Math.round((parseFloat(document.getElementById('fi-c').value)||0) * rawG/100);
+    f    = Math.round((parseFloat(document.getElementById('fi-f').value)||0) * rawG/100);
+    logName = `${name} (${grams}g${cookRatio?' cooked':''})`;
+  } else {
+    kcal = Math.round(kcalV);
+    p    = parseInt(document.getElementById('fi-p').value)||0;
+    c    = parseInt(document.getElementById('fi-c').value)||0;
+    f    = parseInt(document.getElementById('fi-f').value)||0;
+    logName = name;
+  }
+
+  foodLog.push({id:++foodId, name:logName, grams:grams||null, kcal, p, c, f});
+  saveLog(); renderTracker();
+  ['fi-name','fi-kcal','fi-p','fi-c','fi-f','fi-grams','fi-raw','fi-cooked'].forEach(id=>{ document.getElementById(id).value=''; });
+  document.getElementById('fi-hint').style.display='none';
+  document.getElementById('fi-cook-note').style.display='none';
+  document.getElementById('fi-name').focus();
+}
+
+['fi-kcal','fi-p','fi-c','fi-f','fi-grams'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateManualPreview);
+});
+document.getElementById('fi-raw').addEventListener('input', updateManualPreview);
+document.getElementById('fi-cooked').addEventListener('input', updateManualPreview);
+document.getElementById('fi-add-btn').addEventListener('click', addFoodEntry);
+document.getElementById('fi-name').addEventListener('keydown', e=>{ if(e.key==='Enter') addFoodEntry(); });
+
+// ── RECIPE BUILDER ────────────────────────────────────────────
+let recipeIngredients = [];
+let savedRecipes = [];
+try { const sr=localStorage.getItem('saved_recipes_v1'); if(sr) savedRecipes=JSON.parse(sr); } catch(e){}
+function saveSavedRecipes(){ try{ localStorage.setItem('saved_recipes_v1', JSON.stringify(savedRecipes)); }catch(e){} }
+
+function getRecipeTotals(){
+  return recipeIngredients.reduce((acc,ing)=>{
+    const r = ing.grams/100;
+    acc.rawG  += ing.grams;
+    acc.kcal  += Math.round(ing.k100*r);
+    acc.p     += Math.round(ing.p100*r);
+    acc.c     += Math.round(ing.c100*r);
+    acc.f     += Math.round(ing.f100*r);
+    return acc;
+  },{rawG:0,kcal:0,p:0,c:0,f:0});
+}
+
+function renderRecipeIngredients(){
+  const list = document.getElementById('rc-ing-list');
+  list.innerHTML='';
+  recipeIngredients.forEach((ing,i)=>{
+    const el=document.createElement('div');
+    el.className='rc-ing-item';
+    const kcal=Math.round(ing.k100*ing.grams/100);
+    el.innerHTML=`
+      <div class="rc-ing-item-left">
+        <div class="rc-ing-item-name">${ing.name} <span style="color:var(--muted);font-weight:400">(${ing.grams}g)</span></div>
+        <div class="rc-ing-item-info">${kcal} kcal · P:${Math.round(ing.p100*ing.grams/100)}g C:${Math.round(ing.c100*ing.grams/100)}g F:${Math.round(ing.f100*ing.grams/100)}g</div>
+      </div>
+      <button class="rc-ing-del" data-i="${i}">×</button>`;
+    el.querySelector('.rc-ing-del').addEventListener('click',e=>{
+      recipeIngredients.splice(parseInt(e.target.dataset.i),1);
+      renderRecipeIngredients(); updateRecipeTotals();
+    });
+    list.appendChild(el);
+  });
+  document.getElementById('rc-clear-btn').style.display = recipeIngredients.length ? 'block' : 'none';
+}
+
+function updateRecipeTotals(){
+  const totals = document.getElementById('rc-totals');
+  if(recipeIngredients.length===0){ totals.style.display='none'; return; }
+  totals.style.display='block';
+  const t = getRecipeTotals();
+  document.getElementById('rc-total-raw').textContent  = t.rawG+'g';
+  document.getElementById('rc-total-kcal').textContent = t.kcal;
+  document.getElementById('rc-total-p').textContent    = t.p+'g';
+  document.getElementById('rc-total-c').textContent    = t.c+'g';
+  updateRecipePortionPreview();
+}
+
+function updateRecipePortionPreview(){
+  const raw     = parseFloat(document.getElementById('rc-raw').value)||0;
+  const cooked  = parseFloat(document.getElementById('rc-cooked').value)||0;
+  const portion = parseFloat(document.getElementById('rc-portion').value)||0;
+  const preview = document.getElementById('rc-portion-preview');
+  const hint    = document.getElementById('rc-ratio-hint');
+  const t = getRecipeTotals();
+
+  // show cook ratio hint
+  if(raw>0 && cooked>0){
+    const ratio = ((cooked/raw)*100).toFixed(1);
+    const loss  = (raw-cooked).toFixed(0);
+    hint.style.display='block';
+    hint.innerHTML = `Cook ratio: <b style="color:var(--text)">${ratio}%</b> · Lost <b style="color:var(--text)">${loss}g</b> of water during cooking · Macros stay the same, density increases`;
+  } else { hint.style.display='none'; }
+
+  if(!portion){ preview.style.display='none'; return; }
+
+  // Best base: cooked weight > raw weight > sum of ingredients
+  const base = cooked>0 ? cooked : raw>0 ? raw : t.rawG;
+  // macros are calculated from raw ingredients, scale to cooked base
+  const scaledTotal = raw>0 && cooked>0 ? (cooked/raw) : 1; // not needed for kcal, macros don't change with cooking
+  const r = portion / base;
+  const kcal = Math.round(t.kcal*r);
+  const p    = Math.round(t.p*r);
+  const c    = Math.round(t.c*r);
+  const f    = Math.round(t.f*r);
+
+  document.getElementById('rc-prev-kcal').textContent   = kcal+' kcal';
+  document.getElementById('rc-prev-macros').textContent  = `P:${p}g C:${c}g F:${f}g`;
+  const noteBase = cooked>0 ? `${cooked}g cooked` : raw>0 ? `${raw}g raw` : `${t.rawG}g (from ingredients)`;
+  document.getElementById('rc-prev-note').textContent    = `${portion}g portion of ${noteBase} total`;
+  preview.style.display='block';
+}
+
+['rc-cooked','rc-portion','rc-raw'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateRecipePortionPreview);
+});
+
+document.getElementById('rc-ing-add-btn').addEventListener('click',()=>{
+  const name  = document.getElementById('rc-ing-name').value.trim();
+  const grams = parseFloat(document.getElementById('rc-ing-grams').value)||0;
+  const k100  = parseFloat(document.getElementById('rc-ing-kcal').value)||0;
+  if(!name||!grams||!k100) return;
+  recipeIngredients.push({
+    name, grams, k100,
+    p100: parseFloat(document.getElementById('rc-ing-p').value)||0,
+    c100: parseFloat(document.getElementById('rc-ing-c').value)||0,
+    f100: parseFloat(document.getElementById('rc-ing-f').value)||0,
+  });
+  ['rc-ing-name','rc-ing-grams','rc-ing-kcal','rc-ing-p','rc-ing-c','rc-ing-f'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('rc-ing-name').focus();
+  renderRecipeIngredients(); updateRecipeTotals();
+});
+
+document.getElementById('rc-ing-name').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('rc-ing-add-btn').click(); });
+
+document.getElementById('rc-add-btn').addEventListener('click',()=>{
+  const portion = parseFloat(document.getElementById('rc-portion').value)||0;
+  if(!portion||recipeIngredients.length===0) return;
+  const raw    = parseFloat(document.getElementById('rc-raw').value)||0;
+  const cooked = parseFloat(document.getElementById('rc-cooked').value)||0;
+  const t = getRecipeTotals();
+  const base = cooked>0 ? cooked : raw>0 ? raw : t.rawG;
+  const ratio = portion/base;
+  const name  = document.getElementById('rc-name').value.trim()||'Recipe';
+  const label = cooked>0
+    ? `${name} (${portion}g cooked)`
+    : raw>0 ? `${name} (${portion}g of ${raw}g raw)` : `${name} (${portion}g)`;
+  foodLog.push({
+    id:++foodId, name:label,
+    kcal:Math.round(t.kcal*ratio),
+    p:Math.round(t.p*ratio),
+    c:Math.round(t.c*ratio),
+    f:Math.round(t.f*ratio),
+  });
+  saveLog(); renderTracker();
+  document.getElementById('rc-portion').value='';
+  document.getElementById('rc-cooked').value='';
+  document.getElementById('rc-raw').value='';
+  document.getElementById('rc-ratio-hint').style.display='none';
+  document.getElementById('rc-portion-preview').style.display='none';
+});
+
+document.getElementById('rc-save-btn').addEventListener('click',()=>{
+  if(recipeIngredients.length===0){ alert('Add at least one ingredient first.'); return; }
+  const name = document.getElementById('rc-name').value.trim()||'Recipe';
+  const exists = savedRecipes.some(r=>r.name.toLowerCase()===name.toLowerCase());
+  if(exists){ alert(`"${name}" is already saved.`); return; }
+  savedRecipes.push({ name, ingredients: JSON.parse(JSON.stringify(recipeIngredients)) });
+  saveSavedRecipes(); renderSavedRecipes();
+  const btn=document.getElementById('rc-save-btn');
+  btn.textContent='✅ Saved!'; btn.style.color='#10b981'; btn.style.borderColor='#10b981';
+  setTimeout(()=>{ btn.textContent='💾 Save Recipe'; btn.style.color=''; btn.style.borderColor=''; },1500);
+});
+
+document.getElementById('rc-clear-btn').addEventListener('click',()=>{
+  recipeIngredients=[];
+  document.getElementById('rc-name').value='';
+  document.getElementById('rc-cooked').value='';
+  document.getElementById('rc-portion').value='';
+  renderRecipeIngredients(); updateRecipeTotals();
+  document.getElementById('rc-totals').style.display='none';
+  document.getElementById('rc-portion-preview').style.display='none';
+});
+
+function renderSavedRecipes(){
+  const wrap = document.getElementById('rc-saved-wrap');
+  const list = document.getElementById('rc-saved-list');
+  if(savedRecipes.length===0){ wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  list.innerHTML='';
+  savedRecipes.forEach((r,i)=>{
+    const t = r.ingredients.reduce((acc,ing)=>{
+      const ratio=ing.grams/100;
+      acc.kcal+=Math.round(ing.k100*ratio);
+      acc.p+=Math.round(ing.p100*ratio);
+      acc.rawG+=ing.grams;
+      return acc;
+    },{kcal:0,p:0,rawG:0});
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--s2);border:1px solid var(--border2);border-radius:10px;padding:10px 12px';
+    row.innerHTML=`
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name}</div>
+        <div style="font-size:11px;color:var(--muted2);font-family:'DM Mono',monospace;margin-top:2px">${r.ingredients.length} ingredients · ${t.kcal} kcal · P:${t.p}g · raw ${t.rawG}g</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button data-i="${i}" class="rc-load-btn" style="background:var(--accent-dim);border:1px solid var(--accent);border-radius:7px;padding:5px 10px;font-size:11px;font-weight:700;color:var(--accent);cursor:pointer;font-family:'Syne',sans-serif;white-space:nowrap">Load</button>
+        <button data-i="${i}" class="rc-del-btn" style="background:none;border:1px solid var(--border2);border-radius:7px;padding:5px 8px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1">×</button>
+      </div>`;
+    row.querySelector('.rc-load-btn').addEventListener('click',e=>{
+      const recipe = savedRecipes[parseInt(e.target.dataset.i)];
+      recipeIngredients = JSON.parse(JSON.stringify(recipe.ingredients));
+      document.getElementById('rc-name').value = recipe.name;
+      document.getElementById('rc-cooked').value='';
+      document.getElementById('rc-portion').value='';
+      renderRecipeIngredients(); updateRecipeTotals();
+    });
+    row.querySelector('.rc-del-btn').addEventListener('click',e=>{
+      savedRecipes.splice(parseInt(e.target.dataset.i),1);
+      saveSavedRecipes(); renderSavedRecipes();
+    });
+    list.appendChild(row);
+  });
+}
+
+// ── DAILY HISTORY ─────────────────────────────────────────────
+let history = {};
+try { const h = localStorage.getItem('day_history_v1'); if(h) history = JSON.parse(h); } catch(e){}
+function saveHistory(){ try{ localStorage.setItem('day_history_v1', JSON.stringify(history)); }catch(e){} }
+
+function snapshotToday(){
+  const dateStr = getTodayDateStr();
+  const d       = getTodayDay();
+  const tdee    = getTodayTDEE();
+  const target  = getTarget(tdee);
+  const totalKcal = foodLog.reduce((a,f)=>a+f.kcal,0);
+  const totalP    = foodLog.reduce((a,f)=>a+f.p,0);
+  const totalC    = foodLog.reduce((a,f)=>a+f.c,0);
+  const totalF    = foodLog.reduce((a,f)=>a+f.f,0);
+  if(totalKcal === 0) return; // don't save empty days
+  history[dateStr] = {
+    date:dateStr, day:d.day, tdee, target, goal:state.goal,
+    eaten:totalKcal, p:totalP, c:totalC, f:totalF,
+    train:d.train, steps:d.steps||10000,
+  };
+  saveHistory();
+  renderHistory();
+}
+
+function scorDay(entry){
+  // 0-100 score based on how well they hit their target
+  const diff = Math.abs(entry.eaten - entry.target);
+  const pct  = diff / entry.target;
+  return Math.max(0, Math.round((1 - pct) * 100));
+}
+
+function getDayGrade(score){
+  if(score >= 95) return {label:'Perfect 🏆', color:'#10b981'};
+  if(score >= 85) return {label:'Great ✅',   color:'#22d3a5'};
+  if(score >= 70) return {label:'Good 👍',     color:'#6366f1'};
+  if(score >= 50) return {label:'Okay 😐',     color:'#f59e0b'};
+  return              {label:'Off track',      color:'#ef4444'};
+}
+
+function renderHistory(){
+  const entries = Object.values(history).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14);
+  const listEl  = document.getElementById('history-list');
+  const emptyEl = document.getElementById('history-empty');
+  const bestWrap= document.getElementById('best-days-wrap');
+
+  if(entries.length === 0){
+    emptyEl.style.display='block'; listEl.innerHTML=''; bestWrap.style.display='none'; return;
+  }
+  emptyEl.style.display='none';
+  listEl.innerHTML='';
+
+  entries.forEach(e=>{
+    const score = scorDay(e);
+    const grade = getDayGrade(score);
+    const diff  = e.eaten - e.target;
+    const diffStr = (diff>=0?'+':'')+diff+' kcal';
+    const diffColor = diff > 150 ? '#ef4444' : diff < -150 ? '#f59e0b' : '#10b981';
+    const dateLabel = new Date(e.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+
+    const row = document.createElement('div');
+    row.style.cssText='background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:12px 14px';
+    row.innerHTML=`
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:13px;font-weight:800;color:var(--text)">${e.day} <span style="font-size:11px;color:var(--muted);font-weight:400">${dateLabel}</span></div>
+          <div style="font-size:11px;color:var(--muted2);margin-top:2px">${TRAIN_LABELS[e.train]||e.train} · ${fmt(e.steps)} steps</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <div style="font-size:11px;font-family:'DM Mono',monospace;font-weight:600;color:${diffColor}">${diffStr}</div>
+          <div style="background:${grade.color}22;border:1px solid ${grade.color}44;border-radius:999px;padding:3px 10px;font-size:10px;font-weight:700;color:${grade.color}">${grade.label}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+        <div style="background:var(--s2);border-radius:7px;padding:7px;text-align:center">
+          <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px">Eaten</div>
+          <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--accent);transition:color 0.4s">${fmt(e.eaten)}</div>
+        </div>
+        <div style="background:var(--s2);border-radius:7px;padding:7px;text-align:center">
+          <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px">Target</div>
+          <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--muted2)">${fmt(e.target)}</div>
+        </div>
+        <div style="background:var(--s2);border-radius:7px;padding:7px;text-align:center">
+          <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px">Protein</div>
+          <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:#6366f1">${e.p}g</div>
+        </div>
+        <div style="background:var(--s2);border-radius:7px;padding:7px;text-align:center">
+          <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px">Burned</div>
+          <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--muted2)">${fmt(e.tdee)}</div>
+        </div>
+      </div>`;
+    listEl.appendChild(row);
+  });
+
+  // best days
+  const scored = entries.map(e=>({...e, score:scorDay(e)})).sort((a,b)=>b.score-a.score).slice(0,3);
+  bestWrap.style.display='block';
+  const bestList = document.getElementById('best-days-list');
+  bestList.innerHTML='';
+  scored.forEach((e,i)=>{
+    const grade = getDayGrade(e.score);
+    const medals = ['🥇','🥈','🥉'];
+    const dateLabel = new Date(e.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+    const el = document.createElement('div');
+    el.style.cssText=`background:var(--s2);border:1px solid ${grade.color}33;border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px`;
+    el.innerHTML=`
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="font-size:20px">${medals[i]}</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)">${e.day} <span style="font-size:11px;color:var(--muted);font-weight:400">${dateLabel}</span></div>
+          <div style="font-size:11px;color:var(--muted2);margin-top:2px">Ate ${fmt(e.eaten)} · Target ${fmt(e.target)} · P:${e.p}g</div>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:${grade.color}">${e.score}%</div>
+        <div style="font-size:10px;color:${grade.color};font-weight:700">${grade.label}</div>
+      </div>`;
+    bestList.appendChild(el);
+  });
+}
+
+function clearHistory(){
+  if(!confirm('Clear all history? This cannot be undone.')) return;
+  history = {}; saveHistory(); renderHistory();
+}
+
+// auto-snapshot when clearing the day
+const _origClear = ()=>{ foodLog=[]; saveLog(); renderTracker(); };
+document.getElementById('clear-log-btn').addEventListener('click',()=>{
+  snapshotToday();
+  foodLog=[]; saveLog(); renderTracker();
+});
+
+// auto-snapshot every time food is logged (keep it fresh)
+function saveLogAndSnapshot(){ saveLog(); snapshotToday(); renderTracker(); }
+
+buildQuickFoods();
+renderSavedProducts();
+renderSavedRecipes();
+renderHistory();
+
+// ─── SKILL TRACKER ────────────────────────────────────────────
+const SKILLS = [
+  // HANDSTAND
+  { id:'hspu',   cat:'Handstand', name:'HSPU',              ico:'🤸', cns:3,
+    tag:'High CNS', tagColor:'#ef4444',
+    muscles:{ 'Anterior Delt':72, 'Triceps':72, 'Upper Traps':48, 'Serratus':48, 'Core':48 },
+    tip:'Keep volume low — HSPU spikes CNS fast. Avoid combining with planche same day at max effort.' },
+  { id:'hs_bal', cat:'Handstand', name:'Handstand Balance', ico:'🙌', cns:2,
+    tag:'Medium CNS', tagColor:'#f59e0b',
+    muscles:{ 'Forearms':24, 'Core':24, 'Shoulders':24, 'CNS/Proprioception':48 },
+    tip:'Balance is mostly neural — avoid on days after heavy planche or OAH.' },
+  { id:'oah',    cat:'Handstand', name:'One Arm Handstand', ico:'☝️', cns:4,
+    tag:'Max CNS', tagColor:'#ef4444',
+    muscles:{ 'Anterior Delt':72, 'Core':72, 'Forearm':48, 'CNS/Neural':96 },
+    tip:'OAH is the highest CNS demand in your arsenal. Max 3x/week, never two days in a row.' },
+
+  // PLANCHE
+  { id:'pl_hold', cat:'Planche', name:'Planche Hold',      ico:'🏋️', cns:3,
+    tag:'High CNS', tagColor:'#ef4444',
+    muscles:{ 'Anterior Delt':72, 'Serratus':72, 'Core':48, 'Wrists':48 },
+    tip:'Isometric holds fatigue CNS without much muscle pump — you feel recovered but CNS is not.' },
+  { id:'pl_pu',  cat:'Planche', name:'Planche Push-Up',    ico:'💪', cns:3,
+    tag:'High CNS', tagColor:'#ef4444',
+    muscles:{ 'Anterior Delt':72, 'Serratus':72, 'Triceps':48, 'Pec':48, 'Core':48 },
+    tip:'Highest muscle damage in planche family. Avoid back-to-back days.' },
+  { id:'pl_pr',  cat:'Planche', name:'Planche Press',      ico:'⬆️', cns:3,
+    tag:'High CNS', tagColor:'#ef4444',
+    muscles:{ 'Anterior Delt':72, 'Serratus':72, 'Scapula Stabilizers':72, 'Core':48 },
+    tip:'Press adds scapular load on top of hold. CNS cost is similar to PU but muscle pattern differs.' },
+
+  // FRONT LEVER
+  { id:'fl_hold', cat:'Front Lever', name:'Front Lever Hold',    ico:'🔩', cns:2,
+    tag:'Medium CNS', tagColor:'#f59e0b',
+    muscles:{ 'Lats':72, 'Rear Delt':48, 'Core':48, 'Rhomboids':48 },
+    tip:'Hold is the safest FL skill CNS-wise. Good to train more frequently.' },
+  { id:'fl_touch',cat:'Front Lever', name:'FL Touched Pull-Up', ico:'🎯', cns:3,
+    tag:'High CNS', tagColor:'#ef4444',
+    muscles:{ 'Lats':72, 'Biceps':48, 'Rear Delt':72, 'Core':48, 'Rhomboids':48 },
+    tip:'Touched pull-ups have an intense eccentric phase — lats need full 72h recovery.' },
+  { id:'fl_pu',  cat:'Front Lever', name:'FL Pull-Up',           ico:'🏹', cns:3,
+    tag:'High CNS', tagColor:'#ef4444',
+    muscles:{ 'Lats':72, 'Biceps':72, 'Rear Delt':72, 'Core':48 },
+    tip:'Full FL pull-ups are max lat intensity. Do not pair with heavy rows same day.' },
+
+  // COMBO
+  { id:'combo', cat:'Combo', name:'Planche + FL Combo Day', ico:'🔥', cns:4,
+    tag:'Max CNS', tagColor:'#ef4444',
+    muscles:{ 'Anterior Delt':72, 'Lats':72, 'Serratus':72, 'Rear Delt':72, 'Core':72, 'Biceps':48 },
+    tip:'Full upper body CNS dump. Needs 72h minimum before any statics again. Sleep is mandatory.' },
+
+  // ACCESSORIES
+  { id:'dips',  cat:'Accessories', name:'Dips',            ico:'↙️', cns:1,
+    tag:'Low CNS', tagColor:'#10b981',
+    muscles:{ 'Triceps':48, 'Lower Pec':48, 'Anterior Delt':24 },
+    tip:'Relatively low CNS cost. Can be done more frequently but watch tricep overlap with HSPU.' },
+  { id:'pullups',cat:'Accessories', name:'Pull-Ups',       ico:'⬆️', cns:1,
+    tag:'Low CNS', tagColor:'#10b981',
+    muscles:{ 'Lats':48, 'Biceps':48, 'Rhomboids':24 },
+    tip:'Low CNS. Watch overlap with FL pull-ups — same lat demand. Reduce volume on FL days.' },
+  { id:'gym',   cat:'Accessories', name:'Gym Accessories', ico:'🏪', cns:1,
+    tag:'Low CNS', tagColor:'#10b981',
+    muscles:{ 'Varies':24 },
+    tip:'Isolation work. Low CNS cost. Adjust based on which muscles were already worked.' },
+];
+
+const CNS_LEVELS = {
+  1:{ label:'Light CNS Load',   color:'#10b981', bg:'rgba(16,185,129,0.1)',  border:'rgba(16,185,129,0.3)', hours:24, desc:'Your nervous system recovers overnight. You can train statics again tomorrow at full effort.' },
+  2:{ label:'Moderate CNS Load',color:'#f59e0b', bg:'rgba(234,179,8,0.1)',   border:'rgba(234,179,8,0.3)',  hours:36, desc:'CNS needs 36h. Avoid max-effort statics tomorrow — light skill work or conditioning is fine.' },
+  3:{ label:'High CNS Load',    color:'#f97316', bg:'rgba(249,115,22,0.1)',  border:'rgba(249,115,22,0.3)', hours:48, desc:'Full 48h CNS recovery. Tomorrow = active recovery or low-intensity work only. No statics at max effort.' },
+  4:{ label:'Max CNS Load 🚨',  color:'#ef4444', bg:'rgba(239,68,68,0.1)',   border:'rgba(239,68,68,0.3)',  hours:72, desc:'Extreme CNS demand. 72h before any serious statics. Forcing through will tank skill quality and risk injury.' },
+};
+
+const MUSCLE_COLORS = {
+  48:  { bg:'rgba(234,179,8,0.1)',  border:'rgba(234,179,8,0.3)',  text:'#f59e0b' },
+  72:  { bg:'rgba(249,115,22,0.1)', border:'rgba(249,115,22,0.3)', text:'#f97316' },
+  96:  { bg:'rgba(239,68,68,0.1)',  border:'rgba(239,68,68,0.3)',  text:'#ef4444' },
+  24:  { bg:'rgba(16,185,129,0.1)', border:'rgba(16,185,129,0.3)', text:'#10b981' },
+};
+
+let selectedSkills = new Set();
+try { const ss = localStorage.getItem('selected_skills_v1'); if(ss) selectedSkills = new Set(JSON.parse(ss)); } catch(e){}
+function saveSkills(){ try{ localStorage.setItem('selected_skills_v1', JSON.stringify([...selectedSkills])); }catch(e){} }
+
+function buildSkillGrid(){
+  const grid = document.getElementById('skill-grid');
+  grid.innerHTML = '';
+  const cats = [...new Set(SKILLS.map(s=>s.cat))];
+  cats.forEach(cat => {
+    const label = document.createElement('div');
+    label.className = 'skill-cat-label';
+    label.textContent = cat;
+    grid.appendChild(label);
+    SKILLS.filter(s=>s.cat===cat).forEach(skill => {
+      const btn = document.createElement('div');
+      btn.className = 'skill-btn' + (selectedSkills.has(skill.id) ? ' selected' : '');
+      btn.innerHTML = `
+        <div class="skill-btn-top">
+          <div class="skill-btn-ico">${skill.ico}</div>
+          <div class="skill-btn-name">${skill.name}</div>
+          <div class="skill-btn-tag" style="background:${skill.tagColor}22;color:${skill.tagColor}">${skill.tag}</div>
+        </div>
+        <div class="skill-btn-muscles">${Object.keys(skill.muscles).slice(0,3).join(' · ')}</div>`;
+      btn.addEventListener('click', ()=>{
+        if(selectedSkills.has(skill.id)) selectedSkills.delete(skill.id);
+        else selectedSkills.add(skill.id);
+        btn.classList.toggle('selected');
+        saveSkills(); renderRecovery();
+      });
+      grid.appendChild(btn);
+    });
+  });
+}
+
+function renderRecovery(){
+  const output = document.getElementById('recovery-output');
+  const active = SKILLS.filter(s => selectedSkills.has(s.id));
+  if(active.length === 0){ output.style.display='none'; return; }
+  output.style.display = 'block';
+
+  // CNS
+  const maxCNS = Math.max(...active.map(s=>s.cns));
+  const cnsInfo = CNS_LEVELS[maxCNS];
+  const cnsBox = document.getElementById('cns-box');
+  cnsBox.style.background = cnsInfo.bg;
+  cnsBox.style.borderColor = cnsInfo.border;
+  document.getElementById('cns-title').style.color = cnsInfo.color;
+  document.getElementById('cns-title').textContent = cnsInfo.label;
+  document.getElementById('cns-val').style.color = cnsInfo.color;
+  document.getElementById('cns-val').textContent = cnsInfo.hours+'h CNS Recovery';
+  document.getElementById('cns-desc').textContent = cnsInfo.desc;
+
+  // Muscles — merge and take max rest per muscle
+  const muscles = {};
+  active.forEach(s => {
+    Object.entries(s.muscles).forEach(([m, h]) => {
+      muscles[m] = Math.max(muscles[m]||0, h);
+    });
+  });
+
+  const muscleGrid = document.getElementById('muscle-grid');
+  muscleGrid.innerHTML = '';
+  Object.entries(muscles).sort((a,b)=>b[1]-a[1]).forEach(([name, hours])=>{
+    const c = MUSCLE_COLORS[hours] || MUSCLE_COLORS[24];
+    const chip = document.createElement('div');
+    chip.className = 'muscle-chip';
+    chip.style.cssText = `background:${c.bg};border-color:${c.border}`;
+    chip.innerHTML = `<div class="muscle-chip-name">${name}</div><div class="muscle-chip-rest" style="color:${c.text}">${hours}h rest needed</div>`;
+    muscleGrid.appendChild(chip);
+  });
+
+  // Next session list
+  const nextList = document.getElementById('next-session-list');
+  nextList.innerHTML = '';
+  Object.entries(muscles).sort((a,b)=>b[1]-a[1]).forEach(([name, hours])=>{
+    const c = MUSCLE_COLORS[hours] || MUSCLE_COLORS[24];
+    const row = document.createElement('div');
+    row.className = 'next-session-row';
+    const label = hours <= 24 ? 'Tomorrow ✓' : hours <= 48 ? 'In 2 days' : hours <= 72 ? 'In 3 days' : 'In 4 days';
+    row.innerHTML = `<div class="next-session-muscle">${name}</div><div class="next-session-when" style="color:${c.text}">${label}</div>`;
+    nextList.appendChild(row);
+  });
+
+  // Fatigue tips
+  const tipsEl = document.getElementById('fatigue-tips');
+  const allTips = active.map(s=>s.tip);
+  const globalTips = [];
+  if(maxCNS >= 3) globalTips.push('<strong>Reduce volume by 40–50%</strong> if training again before full CNS recovery — your skill quality will drop and injury risk rises.');
+  if(maxCNS >= 4) globalTips.push('<strong>Sleep is non-negotiable tonight</strong> — GH peaks during deep sleep and is your primary CNS repair tool at 17.');
+  if(selectedSkills.has('combo')) globalTips.push('<strong>After a combo day:</strong> next session should be lower body, cardio, or full rest. No statics for 72h.');
+  if(selectedSkills.has('oah') || selectedSkills.has('hspu')) globalTips.push('<strong>Shoulder joint:</strong> avoid any overhead pressing for at least 48h after OAH or HSPU sessions.');
+  const tips = [...globalTips, ...allTips];
+  tipsEl.innerHTML = tips.map(t=>`<div class="fatigue-tip">${t}</div>`).join('');
+}
+
+function clearSkills(){
+  selectedSkills.clear(); saveSkills();
+  document.querySelectorAll('.skill-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('recovery-output').style.display='none';
+}
+
+buildSkillGrid();
+renderRecovery();
+
+// ─── INIT ─────────────────────────────────────────────────────
+syncSlidersToState();
+buildWeekDays();
+render();
+</script>
+</body>
+</html>
